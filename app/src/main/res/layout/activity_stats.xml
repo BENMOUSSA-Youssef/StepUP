@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : Step Up
+ Fichier : activity_stats.xml
+ Description : Interface graphique des statistiques (graphique, moyenne, meilleur moment, tendance)
+ Responsable(s) :
+ - DARAANE Yahya
+-->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <RadioGroup
+            android:id="@+id/rgPeriod"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/rbDay"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/period_day" />
+
+            <RadioButton
+                android:id="@+id/rbWeek"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:checked="true"
+                android:text="@string/period_week" />
+
+            <RadioButton
+                android:id="@+id/rbMonth"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/period_month" />
+        </RadioGroup>
+
+        <CheckBox
+            android:id="@+id/cbGoalLine"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="@string/show_goal_line" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:id="@+id/tvChartTitle"
+                style="@style/TextLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <com.emsi.stepup.BarChartView
+                android:id="@+id/chart"
+                android:layout_width="match_parent"
+                android:layout_height="240dp"
+                android:layout_marginTop="8dp" />
+        </LinearLayout>
+
+        <TableLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_card"
+            android:padding="16dp"
+            android:stretchColumns="1">
+
+            <TableRow android:paddingBottom="8dp">
+
+                <TextView
+                    style="@style/TextLabel"
+                    android:text="@string/stat_total" />
+
+                <TextView
+                    android:id="@+id/tvTotal"
+                    style="@style/TextValue"
+                    android:gravity="end"
+                    android:textSize="16sp" />
+            </TableRow>
+
+            <TableRow android:paddingBottom="8dp">
+
+                <TextView
+                    style="@style/TextLabel"
+                    android:text="@string/stat_average" />
+
+                <TextView
+                    android:id="@+id/tvAverage"
+                    style="@style/TextValue"
+                    android:gravity="end"
+                    android:textSize="16sp" />
+            </TableRow>
+
+            <TableRow android:paddingBottom="8dp">
+
+                <TextView
+                    style="@style/TextLabel"
+                    android:text="@string/stat_best" />
+
+                <TextView
+                    android:id="@+id/tvBest"
+                    style="@style/TextValue"
+                    android:gravity="end"
+                    android:textSize="16sp" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    style="@style/TextLabel"
+                    android:text="@string/stat_trend" />
+
+                <TextView
+                    android:id="@+id/tvTrend"
+                    style="@style/TextValue"
+                    android:gravity="end"
+                    android:textSize="16sp" />
+            </TableRow>
+        </TableLayout>
+
+        <Button
+            android:id="@+id/btnHistory"
+            style="@style/Widget.StepUp.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/btn_view_history" />
+    </LinearLayout>
+</ScrollView>

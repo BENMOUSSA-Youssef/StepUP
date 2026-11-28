@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : Step Up
+ Fichier : strings.xml
+ Description : Tous les textes de l'application
+ Responsable(s) :
+ - BENMOUSSA Youssef
+ - HAJIB Yassine
+ - DARAANE Yahya
+-->
+<resources>
+    <string name="app_name">Step Up</string>
+
+    <!-- Titres des écrans -->
+    <string name="title_login">Connexion</string>
+    <string name="title_register">Créer un compte</string>
+    <string name="title_profile">Mon profil</string>
+    <string name="title_home">Step Up</string>
+    <string name="title_workout">Séance</string>
+    <string name="title_stats">Statistiques</string>
+    <string name="title_goals">Objectifs</string>
+    <string name="title_history">Historique</string>
+
+    <!-- Général -->
+    <string name="btn_ok">OK</string>
+    <string name="btn_yes">Oui</string>
+    <string name="btn_no">Non</string>
+    <string name="btn_cancel">Annuler</string>
+    <string name="btn_save">Enregistrer</string>
+    <string name="btn_logout">Se déconnecter</string>
+    <string name="cd_logo">Logo Step Up</string>
+    <string name="cd_profile">Profil</string>
+    <string name="cd_icon">Icône</string>
+
+    <!-- Erreurs de saisie -->
+    <string name="err_required">Champ obligatoire</string>
+    <string name="err_email">Adresse e-mail invalide</string>
+    <string name="err_password_short">Minimum 4 caractères</string>
+    <string name="err_password_mismatch">Les mots de passe ne correspondent pas</string>
+    <string name="err_login">Identifiants incorrects</string>
+    <string name="err_user_exists">Un compte existe déjà avec cet e-mail</string>
+    <string name="err_terms">Vous devez accepter les conditions</string>
+    <string name="err_age">Âge entre 10 et 100 ans</string>
+    <string name="err_height">Taille entre 100 et 250 cm</string>
+    <string name="err_weight">Poids entre 30 et 250 kg</string>
+
+    <!-- Login -->
+    <string name="login_subtitle">Suivez votre activité physique au quotidien</string>
+    <string name="hint_email">Adresse e-mail</string>
+    <string name="hint_password">Mot de passe</string>
+    <string name="show_password">Afficher le mot de passe</string>
+    <string name="btn_login">Se connecter</string>
+    <string name="btn_create_account">Créer un compte</string>
+    <string name="login_demo_hint">Compte de démonstration : demo@stepup.ma / 1234</string>
+
+    <!-- Register -->
+    <string name="register_title">Rejoignez Step Up</string>
+    <string name="hint_name">Nom complet</string>
+    <string name="hint_confirm">Confirmer le mot de passe</string>
+    <string name="gender_label">Sexe</string>
+    <string name="gender_male">Homme</string>
+    <string name="gender_female">Femme</string>
+    <string name="accept_terms">J\'accepte les conditions d\'utilisation</string>
+    <string name="btn_register">S\'inscrire</string>
+    <string name="btn_have_account">J\'ai déjà un compte</string>
+    <string name="toast_welcome">Bienvenue sur Step Up !</string>
+
+    <!-- Profil -->
+    <string name="profile_info">Informations personnelles</string>
+    <string name="hint_age">Âge (ans)</string>
+    <string name="hint_height">Taille (cm)</string>
+    <string name="hint_weight">Poids (kg)</string>
+    <string name="label_level">Niveau d\'activité</string>
+    <string name="profile_note">Ces données servent à calculer la distance parcourue et les calories brûlées.</string>
+    <string name="toast_profile_saved">Profil enregistré</string>
+    <string-array name="activity_levels">
+        <item>Débutant</item>
+        <item>Intermédiaire</item>
+        <item>Avancé</item>
+    </string-array>
+
+    <!-- Types de séance -->
+    <string name="type_walk">Marche</string>
+    <string name="type_run">Course</string>
+    <string name="type_bike">Vélo</string>
+    <string-array name="workout_types">
+        <item>@string/type_walk</item>
+        <item>@string/type_run</item>
+        <item>@string/type_bike</item>
+    </string-array>
+
+    <!-- Accueil -->
+    <string name="hello">Bonjour, %1$s</string>
+    <string name="today_date">Aujourd\'hui, %1$s</string>
+    <string name="steps_unit">pas</string>
+    <string name="goal_of">Objectif : %1$d pas</string>
+    <string name="distance_label">Distance</string>
+    <string name="calories_label">Calories</string>
+    <string name="progress_label">Objectif atteint</string>
+    <string name="unit_km">%1$.2f km</string>
+    <string name="unit_kcal">%1$d kcal</string>
+    <string name="unit_percent">%1$d %%</string>
+    <string name="new_workout">Nouvelle séance</string>
+    <string name="btn_start_workout">Démarrer une séance</string>
+    <string name="tab_stats">Statistiques</string>
+    <string name="tab_goals">Objectifs</string>
+    <string name="tab_history">Historique</string>
+    <string name="last_workout">Dernière séance : %1$s</string>
+    <string name="no_workout">Aucune séance enregistrée</string>
+    <string name="workout_done_title">Séance terminée</string>
+    <string name="workout_done_msg">Durée : %1$s\nPas : %2$d\nDistance : %3$.2f km\nCalories : %4$d kcal</string>
+
+    <!-- Séance -->
+    <string name="workout_type_label">Activité : %1$s</string>
+    <string name="label_time">Durée</string>
+    <string name="btn_start">Démarrer</string>
+    <string name="btn_pause">Pause</string>
+    <string name="btn_resume">Reprendre</string>
+    <string name="btn_finish">Terminer la séance</string>
+    <string name="simulation_note">Mode simulation : les capteurs réels seront ajoutés dans la suite du projet.</string>
+    <string name="confirm_finish_title">Terminer la séance ?</string>
+    <string name="confirm_finish_msg">La séance sera enregistrée dans votre historique.</string>
+    <string name="toast_empty_workout">Démarrez la séance avant de la terminer</string>
+    <string name="menu_reset">Réinitialiser</string>
+    <string name="menu_help">Aide</string>
+    <string name="help_title">Aide</string>
+    <string name="help_msg">Appuyez sur Démarrer pour lancer le chronomètre, sur Pause pour l\'interrompre, puis sur Terminer la séance pour l\'enregistrer.</string>
+
+    <!-- Statistiques -->
+    <string name="period_day">Jour</string>
+    <string name="period_week">Semaine</string>
+    <string name="period_month">Mois</string>
+    <string name="show_goal_line">Afficher la ligne d\'objectif</string>
+    <string name="chart_title_day">Pas par tranche de 2 h (aujourd\'hui)</string>
+    <string name="chart_title_week">Pas par jour (7 derniers jours)</string>
+    <string name="chart_title_month">Pas par jour (30 derniers jours)</string>
+    <string name="stat_total">Total</string>
+    <string name="stat_average">Moyenne</string>
+    <string name="stat_best">Meilleur moment</string>
+    <string name="stat_trend">Tendance</string>
+    <string name="steps_value">%1$d pas</string>
+    <string name="best_value">%1$s : %2$d pas</string>
+    <string name="trend_up">↗ En hausse (+%1$d %%)</string>
+    <string name="trend_down">↘ En baisse (%1$d %%)</string>
+    <string name="trend_stable">→ Stable</string>
+    <string name="btn_view_history">Voir l\'historique</string>
+
+    <!-- Objectifs -->
+    <string name="current_goal_line">Objectif actuel : %1$d pas</string>
+    <string name="goal_value">%1$d pas</string>
+    <string name="goal_hint">Faites glisser pour choisir votre objectif quotidien</string>
+    <string name="level_easy">Niveau : facile</string>
+    <string name="level_moderate">Niveau : modéré</string>
+    <string name="level_ambitious">Niveau : ambitieux</string>
+    <string name="reminder_title">Rappel quotidien</string>
+    <string name="reminder_enable">Activer le rappel</string>
+    <string name="reminder_time">Heure du rappel : %1$s</string>
+    <string name="btn_pick_time">Choisir l\'heure</string>
+    <string name="btn_save_goal">Enregistrer l\'objectif</string>
+    <string name="toast_goal_saved">Objectif enregistré</string>
+
+    <!-- Historique -->
+    <string name="day_summary_title">Journée du %1$s</string>
+    <string name="day_summary">%1$d pas • %2$.2f km • %3$d kcal</string>
+    <string name="no_day_data">Aucune donnée pour le %1$s</string>
+    <string name="btn_pick_date">Choisir une date</string>
+    <string name="btn_filter">Type</string>
+    <string name="btn_reset">Tout afficher</string>
+    <string name="filter_all">Toutes</string>
+    <string name="detail_hint">Touchez une séance pour voir ses détails.\nAppui long pour la supprimer.</string>
+    <string name="detail_text">Type : %1$s\nDate : %2$s\nDurée : %3$s\nPas : %4$d\nDistance : %5$.2f km\nCalories : %6$d kcal</string>
+    <string name="empty_list">Aucune séance pour ce filtre</string>
+    <string name="confirm_delete_title">Supprimer la séance ?</string>
+    <string name="confirm_delete_msg">Cette action est définitive.</string>
+    <string name="btn_delete">Supprimer</string>
+    <string name="toast_deleted">Séance supprimée</string>
+    <string name="item_info">%1$d pas • %2$.2f km • %3$d min</string>
+
+    <!-- Menus -->
+    <string name="menu_profile">Profil</string>
+    <string name="menu_goals">Objectifs</string>
+    <string name="menu_history">Historique</string>
+    <string name="menu_about">À propos</string>
+    <string name="menu_logout">Se déconnecter</string>
+    <string name="about_title">À propos</string>
+    <string name="about_msg">Step Up v1.0\nApplication de suivi de l\'activité physique quotidienne.\nEMSI – Développement Mobile\nGroupe G4</string>
+    <string name="logout_title">Se déconnecter ?</string>
+    <string name="logout_msg">Vous allez revenir à l\'écran de connexion.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : Step Up
+ Fichier : bg_circle.xml
+ Description : Ressource shape - cercle vert (avatar / icône profil)
+ Responsable(s) :
+ - BENMOUSSA Youssef
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/primary" />
+</shape>

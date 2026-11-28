@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : Step Up
+ Fichier : menu_filter.xml
+ Description : PopupMenu de filtre par type de séance (écran Historique)
+ Responsable(s) :
+ - DARAANE Yahya
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/filter_all"
+        android:title="@string/filter_all" />
+    <item
+        android:id="@+id/filter_walk"
+        android:title="@string/type_walk" />
+    <item
+        android:id="@+id/filter_run"
+        android:title="@string/type_run" />
+    <item
+        android:id="@+id/filter_bike"
+        android:title="@string/type_bike" />
+</menu>

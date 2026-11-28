@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : Step Up
+ Fichier : colors.xml
+ Description : Palette de couleurs de l'application
+ Responsable(s) :
+ - BENMOUSSA Youssef
+ - HAJIB Yassine
+ - DARAANE Yahya
+-->
+<resources>
+    <color name="primary">#2E7D32</color>
+    <color name="primary_dark">#1B5E20</color>
+    <color name="primary_light">#E8F5E9</color>
+    <color name="accent">#FF9800</color>
+    <color name="background">#F4F7F4</color>
+    <color name="card">#FFFFFF</color>
+    <color name="text_primary">#1F2A1F</color>
+    <color name="text_secondary">#6B7A6B</color>
+    <color name="divider">#DDE5DD</color>
+    <color name="progress_track">#DCE8DC</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="error">#D32F2F</color>
+</resources>
