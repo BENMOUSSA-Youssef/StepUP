@@ -1,7 +1,7 @@
 /*
  * Projet : Step Up
  * Fichier : GoalsActivity.java
- * Description : Définition de l'objectif quotidien de pas et du rappel (TimePickerDialog)
+ * Description : Définition de l'objectif quotidien de pas (Material 3 Slider) et du rappel
  * Responsable(s) :
  * - DARAANE Yahya
  */
@@ -11,10 +11,11 @@ import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
-import android.widget.CheckBox;
-import android.widget.SeekBar;
+import android.widget.CompoundButton;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import com.google.android.material.slider.Slider;
 
 import java.util.Locale;
 
@@ -22,13 +23,12 @@ public class GoalsActivity extends BaseActivity {
 
     private static final int MIN_GOAL = 2000;
     private static final int MAX_GOAL = 20000;
-    private static final int STEP = 500;
 
     private TextView tvGoalValue;
     private TextView tvLevel;
     private TextView tvReminderTime;
-    private SeekBar sbGoal;
-    private CheckBox cbReminder;
+    private Slider sbGoal;
+    private CompoundButton cbReminder;
     private Button btnPickTime;
 
     private int goal;
@@ -50,29 +50,18 @@ public class GoalsActivity extends BaseActivity {
         btnPickTime = findViewById(R.id.btnPickTime);
         Button btnSave = findViewById(R.id.btnSaveGoal);
 
-        // Objectif actuel reçu par Intent (getIntExtra)
         goal = getIntent().getIntExtra(DataStore.EXTRA_GOAL, DataStore.goal);
+        goal = Math.max(MIN_GOAL, Math.min(MAX_GOAL, (goal / 500) * 500));
         tvCurrentGoal.setText(getString(R.string.current_goal_line, goal));
 
-        sbGoal.setMax((MAX_GOAL - MIN_GOAL) / STEP);
-        sbGoal.setProgress((goal - MIN_GOAL) / STEP);
+        sbGoal.setValue(goal);
         updateGoalTexts();
 
-        sbGoal.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                goal = MIN_GOAL + progress * STEP;
-                updateGoalTexts();
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) { }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) { }
+        sbGoal.addOnChangeListener((slider, value, fromUser) -> {
+            goal = Math.round(value);
+            updateGoalTexts();
         });
 
-        // Rappel quotidien
         String[] parts = DataStore.reminderTime.split(":");
         hour = Integer.parseInt(parts[0]);
         minute = Integer.parseInt(parts[1]);
@@ -103,7 +92,6 @@ public class GoalsActivity extends BaseActivity {
                 String.format(Locale.FRANCE, "%02d:%02d", hour, minute)));
     }
 
-    /** TimePickerDialog au format 24 h. */
     private void showTimePicker() {
         new TimePickerDialog(this, (view, selectedHour, selectedMinute) -> {
             hour = selectedHour;
@@ -117,7 +105,6 @@ public class GoalsActivity extends BaseActivity {
         String time = String.format(Locale.FRANCE, "%02d:%02d", hour, minute);
         DataStore.saveGoals(goal, enabled, time);
 
-        // Le nouvel objectif est transmis à HomeActivity
         Intent intent = new Intent(this, HomeActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         intent.putExtra(DataStore.EXTRA_USER, DataStore.currentUser);

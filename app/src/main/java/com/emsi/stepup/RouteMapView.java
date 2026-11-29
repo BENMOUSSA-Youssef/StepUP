@@ -54,10 +54,10 @@ public class RouteMapView extends View {
         routePaint.setStrokeCap(Paint.Cap.ROUND);
         routePaint.setStrokeJoin(Paint.Join.ROUND);
 
-        startPaint.setColor(getResources().getColor(R.color.primary_dark, null));
+        startPaint.setColor(getResources().getColor(R.color.success, null));
         startPaint.setStyle(Paint.Style.FILL);
 
-        currentPaint.setColor(getResources().getColor(R.color.accent, null));
+        currentPaint.setColor(getResources().getColor(R.color.secondary, null));
         currentPaint.setStyle(Paint.Style.FILL);
 
         textPaint.setColor(getResources().getColor(R.color.text_secondary, null));

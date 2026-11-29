@@ -21,14 +21,24 @@
         android:theme="@style/Theme.StepUp">
 
         <activity
-            android:name=".LoginActivity"
+            android:name=".SplashActivity"
             android:exported="true"
-            android:label="@string/title_login">
+            android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false"
+            android:label="@string/title_login" />
+
+        <activity
+            android:name=".SportPickerActivity"
+            android:exported="false"
+            android:label="@string/title_choose_sport" />
 
         <activity
             android:name=".RegisterActivity"

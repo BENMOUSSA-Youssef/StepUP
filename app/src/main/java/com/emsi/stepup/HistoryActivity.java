@@ -8,6 +8,7 @@
 package com.emsi.stepup;
 
 import android.app.DatePickerDialog;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -15,6 +16,8 @@ import android.widget.ListView;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import androidx.appcompat.app.AlertDialog;
 
@@ -84,6 +87,36 @@ public class HistoryActivity extends BaseActivity {
             tvDetail.setText(R.string.detail_hint);
             historyRouteMap.setVisibility(View.GONE);
             refreshList();
+        });
+
+        setupBottomNavigation();
+    }
+
+    private void setupBottomNavigation() {
+        BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
+        if (bottomNav == null) return;
+        bottomNav.setSelectedItemId(R.id.nav_history);
+        bottomNav.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.nav_history) {
+                return true;
+            } else if (id == R.id.nav_home) {
+                Intent intent = new Intent(this, HomeActivity.class);
+                startActivity(intent);
+                finish();
+                return false;
+            } else if (id == R.id.nav_stats) {
+                Intent intent = new Intent(this, StatsActivity.class);
+                startActivity(intent);
+                finish();
+                return false;
+            } else if (id == R.id.nav_profile) {
+                Intent intent = new Intent(this, ProfileActivity.class);
+                startActivity(intent);
+                finish();
+                return false;
+            }
+            return false;
         });
     }
 

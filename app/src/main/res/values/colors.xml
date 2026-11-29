@@ -2,24 +2,38 @@
 <!--
  Projet : Step Up
  Fichier : colors.xml
- Description : Palette de couleurs de l'application
- Responsable(s) :
- - BENMOUSSA Youssef
- - HAJIB Yassine
- - DARAANE Yahya
+ Description : Palette sombre Material Design 3 fidèle à la maquette assets/step up.png
 -->
 <resources>
-    <color name="primary">#2E7D32</color>
-    <color name="primary_dark">#1B5E20</color>
-    <color name="primary_light">#E8F5E9</color>
-    <color name="accent">#FF9800</color>
-    <color name="background">#F4F7F4</color>
-    <color name="card">#FFFFFF</color>
-    <color name="text_primary">#1F2A1F</color>
-    <color name="text_secondary">#6B7A6B</color>
-    <color name="divider">#DDE5DD</color>
-    <color name="progress_track">#DCE8DC</color>
+    <!-- Couleur principale (Orange StepUp / Strava) -->
+    <color name="primary">#FF6B00</color>
+    <color name="primary_dark">#E05800</color>
+    <color name="primary_light">#2B1D14</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="on_primary_container">#FFB380</color>
+
+    <!-- Couleurs d'accentuation -->
+    <color name="secondary">#3B82F6</color>
+    <color name="secondary_container">#1E293B</color>
+    <color name="on_secondary">#FFFFFF</color>
+    <color name="accent">#10B981</color>
+    <color name="success">#22C55E</color>
+    <color name="cyan">#22D3EE</color>
+    <color name="purple">#8B5CF6</color>
+
+    <!-- Surfaces sombres fidèles à la maquette -->
+    <color name="background">#0D1017</color>
+    <color name="card">#161B26</color>
+    <color name="surface_variant">#1F2633</color>
+    <color name="nav_bar">#121620</color>
+    <color name="hero_dark">#0A0D12</color>
+
+    <!-- Textes & bordures -->
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="divider">#262D3D</color>
+    <color name="progress_track">#262D3D</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
-    <color name="error">#D32F2F</color>
+    <color name="error">#EF4444</color>
 </resources>

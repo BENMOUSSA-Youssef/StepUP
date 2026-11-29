@@ -1,7 +1,7 @@
 /*
  * Projet : Step Up
  * Fichier : StatsActivity.java
- * Description : Statistiques et graphiques (pas, distance, calories sur jour/semaine/mois + répartition par sport)
+ * Description : Statistiques et graphiques Material 3 (pas, distance, calories + répartition par sport)
  * Responsable(s) :
  * - DARAANE Yahya
  */
@@ -10,24 +10,25 @@ package com.emsi.stepup;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
-import android.widget.CheckBox;
-import android.widget.RadioGroup;
+import android.widget.CompoundButton;
 import android.widget.TextView;
+
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 
 import java.util.List;
 
 public class StatsActivity extends BaseActivity {
 
-    // Répartition des pas/activités de la journée sur 12 tranches de 2 heures (en %)
     private static final int[] DAY_PERCENT = {0, 0, 2, 8, 14, 10, 12, 12, 10, 14, 12, 6};
 
     private static final int METRIC_STEPS = 0;
     private static final int METRIC_DISTANCE = 1;
     private static final int METRIC_CALORIES = 2;
 
-    private RadioGroup rgPeriod;
-    private RadioGroup rgMetric;
-    private CheckBox cbGoalLine;
+    private MaterialButtonToggleGroup togglePeriod;
+    private MaterialButtonToggleGroup toggleMetric;
+    private CompoundButton cbGoalLine;
     private BarChartView chart;
     private TextView tvChartTitle;
     private TextView tvTotal;
@@ -42,8 +43,8 @@ public class StatsActivity extends BaseActivity {
         setContentView(R.layout.activity_stats);
         enableBack();
 
-        rgPeriod = findViewById(R.id.rgPeriod);
-        rgMetric = findViewById(R.id.rgMetric);
+        togglePeriod = findViewById(R.id.togglePeriod);
+        toggleMetric = findViewById(R.id.toggleMetric);
         cbGoalLine = findViewById(R.id.cbGoalLine);
         chart = findViewById(R.id.chart);
         tvChartTitle = findViewById(R.id.tvChartTitle);
@@ -56,15 +57,23 @@ public class StatsActivity extends BaseActivity {
 
         String period = getIntent().getStringExtra(DataStore.EXTRA_PERIOD);
         if ("day".equals(period)) {
-            rgPeriod.check(R.id.rbDay);
+            togglePeriod.check(R.id.btnPeriodDay);
         } else if ("month".equals(period)) {
-            rgPeriod.check(R.id.rbMonth);
+            togglePeriod.check(R.id.btnPeriodMonth);
         } else {
-            rgPeriod.check(R.id.rbWeek);
+            togglePeriod.check(R.id.btnPeriodWeek);
         }
 
-        rgPeriod.setOnCheckedChangeListener((group, checkedId) -> refresh());
-        rgMetric.setOnCheckedChangeListener((group, checkedId) -> refresh());
+        togglePeriod.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (isChecked) {
+                refresh();
+            }
+        });
+        toggleMetric.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (isChecked) {
+                refresh();
+            }
+        });
         cbGoalLine.setOnCheckedChangeListener((button, checked) -> refresh());
 
         btnHistory.setOnClickListener(v -> {
@@ -74,7 +83,36 @@ public class StatsActivity extends BaseActivity {
             startActivity(intent);
         });
 
+        setupBottomNavigation();
         refresh();
+    }
+
+    private void setupBottomNavigation() {
+        BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
+        if (bottomNav == null) return;
+        bottomNav.setSelectedItemId(R.id.nav_stats);
+        bottomNav.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.nav_stats) {
+                return true;
+            } else if (id == R.id.nav_home) {
+                Intent intent = new Intent(this, HomeActivity.class);
+                startActivity(intent);
+                finish();
+                return false;
+            } else if (id == R.id.nav_history) {
+                Intent intent = new Intent(this, HistoryActivity.class);
+                startActivity(intent);
+                finish();
+                return false;
+            } else if (id == R.id.nav_profile) {
+                Intent intent = new Intent(this, ProfileActivity.class);
+                startActivity(intent);
+                finish();
+                return false;
+            }
+            return false;
+        });
     }
 
     @Override
@@ -84,20 +122,20 @@ public class StatsActivity extends BaseActivity {
     }
 
     private int selectedMetric() {
-        int checked = rgMetric.getCheckedRadioButtonId();
-        if (checked == R.id.rbMetricDistance) {
+        int checked = toggleMetric.getCheckedButtonId();
+        if (checked == R.id.btnMetricDistance) {
             return METRIC_DISTANCE;
         }
-        if (checked == R.id.rbMetricCalories) {
+        if (checked == R.id.btnMetricCalories) {
             return METRIC_CALORIES;
         }
         return METRIC_STEPS;
     }
 
     private void refresh() {
-        int checked = rgPeriod.getCheckedRadioButtonId();
-        boolean isDay = checked == R.id.rbDay;
-        boolean isWeek = checked == R.id.rbWeek;
+        int checked = togglePeriod.getCheckedButtonId();
+        boolean isDay = checked == R.id.btnPeriodDay;
+        boolean isWeek = checked == R.id.btnPeriodWeek;
         int metric = selectedMetric();
 
         float[] values;

@@ -2,18 +2,50 @@
 <!--
  Projet : Step Up
  Fichier : themes.xml
- Description : Thème global de l'application (ActionBar verte)
- Responsable(s) :
- - BENMOUSSA Youssef
+ Description : Thème sombre Material Design 3 (Google Pixel / Android moderne)
 -->
 <resources>
-    <style name="Theme.StepUp" parent="Theme.AppCompat.Light.DarkActionBar">
+    <style name="Theme.StepUp" parent="Theme.Material3.Dark">
         <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryDark">@color/primary_dark</item>
-        <item name="colorAccent">@color/accent</item>
-        <item name="colorControlActivated">@color/primary</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+        <item name="colorPrimaryContainer">@color/primary_light</item>
+        <item name="colorOnPrimaryContainer">@color/on_primary_container</item>
+
+        <item name="colorSecondary">@color/secondary</item>
+        <item name="colorOnSecondary">@color/on_secondary</item>
+        <item name="colorSecondaryContainer">@color/secondary_container</item>
+
+        <item name="colorTertiary">@color/accent</item>
+        <item name="colorSurface">@color/card</item>
+        <item name="colorSurfaceVariant">@color/surface_variant</item>
+        <item name="colorOutlineVariant">@color/divider</item>
+        <item name="android:colorBackground">@color/background</item>
         <item name="android:windowBackground">@color/background</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:navigationBarColor">@color/nav_bar</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="actionBarStyle">@style/Widget.StepUp.ActionBar</item>
+    </style>
+
+    <style name="Theme.StepUp.NoActionBar" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+        <item name="colorSurface">@color/card</item>
+        <item name="android:colorBackground">@color/background</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:navigationBarColor">@color/nav_bar</item>
+    </style>
+
+    <style name="Widget.StepUp.ActionBar" parent="Widget.Material3.ActionBar.Solid">
+        <item name="background">@color/background</item>
+        <item name="titleTextStyle">@style/TextActionBarTitle</item>
+    </style>
+
+    <style name="TextActionBarTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textStyle">bold</item>
     </style>
 </resources>

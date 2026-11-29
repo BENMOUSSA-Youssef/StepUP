@@ -104,6 +104,9 @@
     <string name="unit_percent">%1$d %%</string>
     <string name="new_workout">Nouvelle séance</string>
     <string name="btn_start_workout">Démarrer une séance</string>
+    <string name="sport_hint_gps">📍 Extérieur • Suivi GPS, tracé du parcours &amp; calories</string>
+    <string name="sport_hint_treadmill">🏃 Intérieur • Capteur de pas ou vitesse/inclinaison</string>
+    <string name="today_overview">Activité du jour</string>
     <string name="tab_stats">Statistiques</string>
     <string name="tab_goals">Objectifs</string>
     <string name="tab_history">Historique</string>
@@ -224,7 +227,11 @@
     <string name="toast_deleted">Séance supprimée</string>
     <string name="item_info">%1$.2f km • %2$d min • %3$d kcal • %4$s</string>
 
-    <!-- Menus -->
+    <!-- Menus & Navigation -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_stats">Statistiques</string>
+    <string name="nav_history">Historique</string>
+    <string name="nav_profile">Profil</string>
     <string name="menu_profile">Profil</string>
     <string name="menu_goals">Objectifs</string>
     <string name="menu_history">Historique</string>
@@ -234,4 +241,28 @@
     <string name="about_msg">Step Up v1.0\nApplication de suivi de l\'activité physique quotidienne.\nEMSI – Développement Mobile\nGroupe G4</string>
     <string name="logout_title">Se déconnecter ?</string>
     <string name="logout_msg">Vous allez revenir à l\'écran de connexion.</string>
+
+    <!-- Splash & Sport Picker -->
+    <string name="splash_tagline">Track. Improve. Go Further.</string>
+    <string name="btn_get_started">Commencer</string>
+    <string name="splash_already_account">Vous avez déjà un compte ?</string>
+    <string name="title_choose_sport">Choisir un sport</string>
+    <string name="sport_picker_subtitle">Sélectionnez une activité pour démarrer</string>
+    <string name="sport_run_sub">En extérieur • Suivi GPS</string>
+    <string name="sport_bike_sub">En extérieur • Vitesse &amp; parcours</string>
+    <string name="sport_treadmill_sub">En salle • Vitesse &amp; inclinaison</string>
+    <string name="sport_walk_sub">En extérieur • Rythme quotidien</string>
+
+    <!-- Nouveaux labels de la maquette -->
+    <string name="home_subtitle">Prêt à bouger aujourd\'hui ?</string>
+    <string name="home_trend_title">Tendance cette semaine</string>
+    <string name="home_trend_desc">par rapport à la semaine passée</string>
+    <string name="home_recent_activity">Activité récente</string>
+    <string name="btn_start_activity">Démarrer une activité</string>
+    <string name="stats_summary_title">Résumé de la période</string>
+    <string name="stats_by_sport">Par sport</string>
+    <string name="period_year">Année</string>
+    <string name="profile_my_goals">Mes objectifs</string>
+    <string name="profile_settings">Paramètres &amp; Rappels</string>
+    <string name="profile_help">Aide &amp; Support</string>
 </resources>

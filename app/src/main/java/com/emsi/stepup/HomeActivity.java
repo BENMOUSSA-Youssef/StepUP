@@ -1,111 +1,131 @@
 /*
  * Projet : Step Up
  * Fichier : HomeActivity.java
- * Description : Tableau de bord (pas, distance, calories, progression) + cycle de vie observé dans Logcat
- * Responsable(s) :
- * - HAJIB Yassine
+ * Description : Tableau de bord principal sombre Material Design 3 (Strava-like)
  */
 package com.emsi.stepup;
 
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
+import android.view.View;
 import android.widget.ImageView;
-import android.widget.ProgressBar;
-import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
+
 public class HomeActivity extends BaseActivity {
 
-    // Filtrer Logcat avec ce tag pour suivre le cycle de vie
-    private static final String TAG = "StepUp_Lifecycle";
+    private static final String TAG = "StepUp_Home";
 
     private TextView tvGreeting;
     private TextView tvDate;
+    private TextView tvAvatarInitial;
     private TextView tvSteps;
     private TextView tvStepsGoal;
     private TextView tvDistance;
     private TextView tvCalories;
     private TextView tvPercent;
-    private TextView tvLastWorkout;
-    private ProgressBar progressSteps;
-    private Spinner spinnerType;
+    private GradientRingView ringSteps;
+    private BottomNavigationView bottomNav;
+
+    // Activité récente
+    private MaterialCardView cardRecentActivity;
+    private ImageView ivRecentSportIcon;
+    private TextView tvRecentSportTitle;
+    private TextView tvRecentSportDetails;
+    private TextView tvRecentSportDate;
 
     // Résumé d'une séance terminée, affiché dans onResume()
     private String pendingSummary = null;
-
-    // ---------------------------------------------------------------
-    // Cycle de vie
-    // ---------------------------------------------------------------
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home);
-        Log.d(TAG, "HomeActivity : onCreate (savedInstanceState = "
-                + (savedInstanceState == null ? "null" : "non null") + ")");
 
         tvGreeting = findViewById(R.id.tvGreeting);
         tvDate = findViewById(R.id.tvDate);
+        tvAvatarInitial = findViewById(R.id.tvAvatarInitial);
         tvSteps = findViewById(R.id.tvSteps);
         tvStepsGoal = findViewById(R.id.tvStepsGoal);
         tvDistance = findViewById(R.id.tvDistance);
         tvCalories = findViewById(R.id.tvCalories);
         tvPercent = findViewById(R.id.tvPercent);
-        tvLastWorkout = findViewById(R.id.tvLastWorkout);
-        progressSteps = findViewById(R.id.progressSteps);
-        spinnerType = findViewById(R.id.spinnerType);
-        ImageView ivProfile = findViewById(R.id.ivProfile);
-        Button btnStart = findViewById(R.id.btnStartWorkout);
-        Button btnStats = findViewById(R.id.btnTabStats);
-        Button btnGoals = findViewById(R.id.btnTabGoals);
-        Button btnHistory = findViewById(R.id.btnTabHistory);
+        ringSteps = findViewById(R.id.ringSteps);
 
-        // Spinner + ArrayAdapter (types de séance)
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
-                this, R.array.workout_types, android.R.layout.simple_spinner_item);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinnerType.setAdapter(adapter);
+        cardRecentActivity = findViewById(R.id.cardRecentActivity);
+        ivRecentSportIcon = findViewById(R.id.ivRecentSportIcon);
+        tvRecentSportTitle = findViewById(R.id.tvRecentSportTitle);
+        tvRecentSportDetails = findViewById(R.id.tvRecentSportDetails);
+        tvRecentSportDate = findViewById(R.id.tvRecentSportDate);
 
-        // Ne pas retraiter l'Intent après une rotation de l'écran
+        MaterialButton btnStart = findViewById(R.id.btnStartWorkout);
+        bottomNav = findViewById(R.id.bottomNav);
+
         if (savedInstanceState == null) {
             handleIntent(getIntent());
         }
 
-        ivProfile.setOnClickListener(v -> openProfile());
+        // Clic sur l'avatar -> Profil
+        findViewById(R.id.layoutAvatar).setOnClickListener(v -> openProfile());
 
-        btnStart.setOnClickListener(v -> {
-            Intent intent = new Intent(this, WorkoutActivity.class);
-            intent.putExtra(DataStore.EXTRA_USER, DataStore.currentUser);
-            intent.putExtra(DataStore.EXTRA_TYPE, spinnerType.getSelectedItemPosition());
-            startActivity(intent);
-        });
-
-        btnStats.setOnClickListener(v -> {
+        // Clic sur Tendance -> Statistiques
+        findViewById(R.id.cardTrend).setOnClickListener(v -> {
             Intent intent = new Intent(this, StatsActivity.class);
-            intent.putExtra(DataStore.EXTRA_USER, DataStore.currentUser);
-            intent.putExtra(DataStore.EXTRA_PERIOD, "week");
             startActivity(intent);
         });
 
-        btnGoals.setOnClickListener(v -> openGoals());
-        btnHistory.setOnClickListener(v -> openHistory());
+        // Clic sur Activité Récente ou Voir tout -> Historique
+        View.OnClickListener openHistoryListener = v -> {
+            Intent intent = new Intent(this, HistoryActivity.class);
+            startActivity(intent);
+        };
+        findViewById(R.id.tvSeeAll).setOnClickListener(openHistoryListener);
+        cardRecentActivity.setOnClickListener(openHistoryListener);
+
+        // Bouton Démarrer une activité -> Ouvre le sélecteur de sport avec les cartes photos
+        btnStart.setOnClickListener(v -> {
+            Intent intent = new Intent(this, SportPickerActivity.class);
+            startActivity(intent);
+        });
+
+        setupBottomNavigation();
     }
 
-    @Override
-    protected void onStart() {
-        super.onStart();
-        Log.d(TAG, "HomeActivity : onStart");
+    private void setupBottomNavigation() {
+        bottomNav.setSelectedItemId(R.id.nav_home);
+        bottomNav.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.nav_home) {
+                return true;
+            } else if (id == R.id.nav_stats) {
+                Intent intent = new Intent(this, StatsActivity.class);
+                startActivity(intent);
+                return false;
+            } else if (id == R.id.nav_history) {
+                Intent intent = new Intent(this, HistoryActivity.class);
+                startActivity(intent);
+                return false;
+            } else if (id == R.id.nav_profile) {
+                Intent intent = new Intent(this, ProfileActivity.class);
+                startActivity(intent);
+                return false;
+            }
+            return false;
+        });
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        Log.d(TAG, "HomeActivity : onResume");
+        if (bottomNav != null) {
+            bottomNav.getMenu().findItem(R.id.nav_home).setChecked(true);
+        }
         updateUI();
         if (pendingSummary != null) {
             new AlertDialog.Builder(this)
@@ -118,52 +138,23 @@ public class HomeActivity extends BaseActivity {
     }
 
     @Override
-    protected void onPause() {
-        super.onPause();
-        Log.d(TAG, "HomeActivity : onPause");
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
-        Log.d(TAG, "HomeActivity : onStop");
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        Log.d(TAG, "HomeActivity : onDestroy (isChangingConfigurations = "
-                + isChangingConfigurations() + ")");
-    }
-
-    // ---------------------------------------------------------------
-    // Données reçues par Intent
-    // ---------------------------------------------------------------
-
-    @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        Log.d(TAG, "HomeActivity : onNewIntent");
         setIntent(intent);
         handleIntent(intent);
     }
 
-    /** Applique les données envoyées par Profile, Goals ou Workout. */
     private void handleIntent(Intent intent) {
         if (intent == null) {
             return;
         }
-        // Profil (ProfileActivity)
         DataStore.age = intent.getIntExtra(DataStore.EXTRA_AGE, DataStore.age);
         DataStore.heightCm = intent.getIntExtra(DataStore.EXTRA_HEIGHT, DataStore.heightCm);
         DataStore.weightKg = intent.getIntExtra(DataStore.EXTRA_WEIGHT, DataStore.weightKg);
         DataStore.isMale = intent.getBooleanExtra(DataStore.EXTRA_IS_MALE, DataStore.isMale);
         DataStore.activityLevel = intent.getIntExtra(DataStore.EXTRA_ACTIVITY_LEVEL, DataStore.activityLevel);
-
-        // Objectif (GoalsActivity)
         DataStore.goal = intent.getIntExtra(DataStore.EXTRA_GOAL, DataStore.goal);
 
-        // Résumé de séance (WorkoutActivity)
         if (intent.hasExtra(DataStore.EXTRA_DURATION)) {
             int duration = intent.getIntExtra(DataStore.EXTRA_DURATION, 0);
             int steps = intent.getIntExtra(DataStore.EXTRA_STEPS, 0);
@@ -172,39 +163,61 @@ public class HomeActivity extends BaseActivity {
             double speed = intent.getDoubleExtra(DataStore.EXTRA_SPEED, 0);
             pendingSummary = getString(R.string.workout_done_msg,
                     DataStore.formatDuration(duration), km, speed, kcal, steps);
-            // Évite d'afficher à nouveau le résumé si l'activité est recréée
             intent.removeExtra(DataStore.EXTRA_DURATION);
         }
     }
 
-    // ---------------------------------------------------------------
-    // Affichage
-    // ---------------------------------------------------------------
-
     private void updateUI() {
         DayRecord today = DataStore.getTodayRecord();
         int steps = today.getSteps();
-        int goal = DataStore.goal;
-        int percent = Math.min(100, steps * 100 / Math.max(goal, 1));
+        int goal = Math.max(1, DataStore.goal);
+        int percent = Math.min(100, steps * 100 / goal);
 
-        tvGreeting.setText(getString(R.string.hello, DataStore.currentName));
-        tvDate.setText(getString(R.string.today_date, DataStore.todayString()));
-        tvSteps.setText(String.valueOf(steps));
+        String name = (DataStore.currentName != null && !DataStore.currentName.isEmpty())
+                ? DataStore.currentName : "Sportif";
+        tvGreeting.setText(getString(R.string.hello, name) + " 👋");
+
+        // Initiale pour l'avatar
+        String initial = name.substring(0, 1).toUpperCase();
+        tvAvatarInitial.setText(initial);
+
+        tvSteps.setText(String.format("%,d", steps).replace(',', ' '));
         tvStepsGoal.setText(getString(R.string.goal_of, goal));
         tvDistance.setText(getString(R.string.unit_km, today.getDistanceKm()));
         tvCalories.setText(getString(R.string.unit_kcal, today.getCalories()));
         tvPercent.setText(getString(R.string.unit_percent, percent));
-        progressSteps.setProgress(percent);
 
+        ringSteps.setProgress(percent);
+
+        // Mise à jour de l'activité récente
         if (DataStore.workouts.isEmpty()) {
-            tvLastWorkout.setText(R.string.no_workout);
+            tvRecentSportTitle.setText(R.string.no_workout);
+            tvRecentSportDetails.setText(R.string.sport_picker_subtitle);
+            tvRecentSportDate.setText("");
+            ivRecentSportIcon.setImageResource(R.drawable.ic_sport_run);
         } else {
             Workout last = DataStore.workouts.get(0);
             String[] types = getResources().getStringArray(R.array.workout_types);
-            String typeName = (last.getType() >= 0 && last.getType() < types.length)
-                    ? types[last.getType()] : types[0];
-            tvLastWorkout.setText(getString(R.string.last_workout,
-                    typeName + " – " + last.getDate()));
+            int t = last.getType();
+            String typeName = (t >= 0 && t < types.length) ? types[t] : types[0];
+
+            tvRecentSportTitle.setText(typeName);
+            tvRecentSportDetails.setText(String.format("%.2f km • %s • %d kcal",
+                    last.getDistanceKm(),
+                    DataStore.formatDuration(last.getDurationSeconds()),
+                    last.getCalories()));
+            tvRecentSportDate.setText(last.getDate());
+
+            // Icône selon le sport
+            if (t == FitnessCalculator.TYPE_RUN) {
+                ivRecentSportIcon.setImageResource(R.drawable.ic_sport_run);
+            } else if (t == FitnessCalculator.TYPE_BIKE) {
+                ivRecentSportIcon.setImageResource(R.drawable.ic_sport_bike);
+            } else if (t == FitnessCalculator.TYPE_TREADMILL) {
+                ivRecentSportIcon.setImageResource(R.drawable.ic_sport_treadmill);
+            } else {
+                ivRecentSportIcon.setImageResource(R.drawable.ic_sport_walk);
+            }
         }
     }
 }

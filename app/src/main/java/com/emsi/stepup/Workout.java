@@ -55,6 +55,7 @@ public class Workout {
     public int getType() { return type; }
     public String getDate() { return date; }
     public int getDurationSec() { return durationSec; }
+    public int getDurationSeconds() { return durationSec; }
     public int getSteps() { return steps; }
     public double getDistanceKm() { return distanceKm; }
     public int getCalories() { return calories; }

@@ -104,7 +104,7 @@ public class BarChartView extends View {
             float left = padL + i * slot + (slot - barW) / 2f;
             float barH = values[i] / max * chartH;
             rect.set(left, baseY - barH, left + barW, baseY);
-            canvas.drawRoundRect(rect, dp(3), dp(3), barPaint);
+            canvas.drawRoundRect(rect, dp(6), dp(6), barPaint);
 
             if (i % labelStep == 0 && i < labels.length) {
                 canvas.drawText(labels[i], left + barW / 2f, baseY + dp(16), textPaint);

@@ -1,7 +1,7 @@
 /*
  * Projet : Step Up
  * Fichier : ProfileActivity.java
- * Description : Interface du profil utilisateur (âge, taille, poids, niveau d'activité)
+ * Description : Interface du profil utilisateur sombre fidèle à la maquette StepUp (Strava-like)
  * Responsable(s) :
  * - BENMOUSSA Youssef
  */
@@ -17,7 +17,17 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+
 public class ProfileActivity extends BaseActivity {
+
+    private TextView tvProfileAvatarInitial;
+    private TextView tvProfileName;
+    private TextView tvProfileEmail;
+    private TextView tvDisplayWeight;
+    private TextView tvDisplayHeight;
+    private TextView tvDisplayAge;
+    private TextView tvProfileGoalSteps;
 
     private EditText etAge;
     private EditText etHeight;
@@ -32,7 +42,14 @@ public class ProfileActivity extends BaseActivity {
         setContentView(R.layout.activity_profile);
         enableBack();
 
-        TextView tvEmail = findViewById(R.id.tvProfileEmail);
+        tvProfileAvatarInitial = findViewById(R.id.tvProfileAvatarInitial);
+        tvProfileName = findViewById(R.id.tvProfileName);
+        tvProfileEmail = findViewById(R.id.tvProfileEmail);
+        tvDisplayWeight = findViewById(R.id.tvDisplayWeight);
+        tvDisplayHeight = findViewById(R.id.tvDisplayHeight);
+        tvDisplayAge = findViewById(R.id.tvDisplayAge);
+        tvProfileGoalSteps = findViewById(R.id.tvProfileGoalSteps);
+
         etAge = findViewById(R.id.etAge);
         etHeight = findViewById(R.id.etHeight);
         etWeight = findViewById(R.id.etWeight);
@@ -40,29 +57,72 @@ public class ProfileActivity extends BaseActivity {
         rbFemale = findViewById(R.id.rbProfileFemale);
         spLevel = findViewById(R.id.spLevel);
         Button btnSave = findViewById(R.id.btnSave);
-        Button btnLogout = findViewById(R.id.btnLogout);
 
-        // Identifiant reçu par Intent (getStringExtra)
-        String user = getIntent().getStringExtra(DataStore.EXTRA_USER);
-        tvEmail.setText(user != null ? user : DataStore.currentUser);
-
-        // Spinner + ArrayAdapter
+        // Spinner + ArrayAdapter pour niveau d'activité
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
                 this, R.array.activity_levels, android.R.layout.simple_spinner_item);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spLevel.setAdapter(adapter);
+
+        updateProfileUI(adapter);
+
+        btnSave.setOnClickListener(v -> saveProfile());
+
+        findViewById(R.id.cardProfileGoals).setOnClickListener(v -> openGoals());
+        findViewById(R.id.rowMenuHistory).setOnClickListener(v -> openHistory());
+        findViewById(R.id.btnLogoutRow).setOnClickListener(v -> confirmLogout());
+
+        setupBottomNavigation();
+    }
+
+    private void updateProfileUI(ArrayAdapter<CharSequence> adapter) {
+        String name = (DataStore.currentName != null && !DataStore.currentName.isEmpty())
+                ? DataStore.currentName : "Sportif";
+        tvProfileName.setText(name);
+        tvProfileAvatarInitial.setText(name.substring(0, 1).toUpperCase());
+        tvProfileEmail.setText(DataStore.currentUser != null ? DataStore.currentUser : "demo@stepup.ma");
+
+        tvDisplayWeight.setText(DataStore.weightKg + " kg");
+        tvDisplayHeight.setText(DataStore.heightCm + " cm");
+        tvDisplayAge.setText(DataStore.age + " ans");
+        tvProfileGoalSteps.setText("Objectif : " + String.format("%,d", DataStore.goal).replace(',', ' ') + " pas / jour");
 
         etAge.setText(String.valueOf(DataStore.age));
         etHeight.setText(String.valueOf(DataStore.heightCm));
         etWeight.setText(String.valueOf(DataStore.weightKg));
         rbMale.setChecked(DataStore.isMale);
         rbFemale.setChecked(!DataStore.isMale);
-        if (DataStore.activityLevel >= 0 && DataStore.activityLevel < adapter.getCount()) {
+        if (adapter != null && DataStore.activityLevel >= 0 && DataStore.activityLevel < adapter.getCount()) {
             spLevel.setSelection(DataStore.activityLevel);
         }
+    }
 
-        btnSave.setOnClickListener(v -> saveProfile());
-        btnLogout.setOnClickListener(v -> confirmLogout());
+    private void setupBottomNavigation() {
+        BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
+        if (bottomNav == null) return;
+        bottomNav.setSelectedItemId(R.id.nav_profile);
+        bottomNav.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.nav_profile) {
+                return true;
+            } else if (id == R.id.nav_home) {
+                Intent intent = new Intent(this, HomeActivity.class);
+                startActivity(intent);
+                finish();
+                return false;
+            } else if (id == R.id.nav_stats) {
+                Intent intent = new Intent(this, StatsActivity.class);
+                startActivity(intent);
+                finish();
+                return false;
+            } else if (id == R.id.nav_history) {
+                Intent intent = new Intent(this, HistoryActivity.class);
+                startActivity(intent);
+                finish();
+                return false;
+            }
+            return false;
+        });
     }
 
     private void saveProfile() {
@@ -87,7 +147,6 @@ public class ProfileActivity extends BaseActivity {
 
         DataStore.saveCurrentUserProfile(age, height, weight, isMale, level);
 
-        // Les valeurs sont transmises à HomeActivity qui les applique
         Intent intent = new Intent(this, HomeActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         intent.putExtra(DataStore.EXTRA_USER, DataStore.currentUser);

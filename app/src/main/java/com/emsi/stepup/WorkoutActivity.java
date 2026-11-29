@@ -32,6 +32,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -66,11 +68,11 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
     private TextView tvRoutePoints;
     private TextView tvTreadmillSpeed;
     private TextView tvTreadmillIncline;
-    private LinearLayout layoutRouteCard;
-    private LinearLayout layoutTreadmill;
+    private View layoutRouteCard;
+    private View layoutTreadmill;
     private LinearLayout rowTreadmillSpeed;
     private RouteMapView routeMapView;
-    private Button btnToggle;
+    private FloatingActionButton btnToggle;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -167,7 +169,7 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
         rowTreadmillSpeed = findViewById(R.id.rowTreadmillSpeed);
         routeMapView = findViewById(R.id.routeMapView);
         btnToggle = findViewById(R.id.btnToggle);
-        Button btnFinish = findViewById(R.id.btnFinish);
+        View btnFinish = findViewById(R.id.btnFinish);
 
         type = getIntent().getIntExtra(DataStore.EXTRA_TYPE, FitnessCalculator.TYPE_WALK);
         String[] types = getResources().getStringArray(R.array.workout_types);
@@ -551,11 +553,14 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
         }
 
         if (running) {
-            btnToggle.setText(R.string.btn_pause);
+            btnToggle.setImageResource(R.drawable.ic_pause);
+            btnToggle.setContentDescription(getString(R.string.btn_pause));
         } else if (started) {
-            btnToggle.setText(R.string.btn_resume);
+            btnToggle.setImageResource(R.drawable.ic_play);
+            btnToggle.setContentDescription(getString(R.string.btn_resume));
         } else {
-            btnToggle.setText(R.string.btn_start);
+            btnToggle.setImageResource(R.drawable.ic_play);
+            btnToggle.setContentDescription(getString(R.string.btn_start));
         }
     }
 
