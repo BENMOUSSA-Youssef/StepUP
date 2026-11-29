@@ -8,7 +8,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    
+    android:fitsSystemWindows="true"
     android:background="@color/background">
 
     <!-- Contenu scrollable -->
@@ -422,7 +423,7 @@
         android:id="@+id/bottomNav"
         style="@style/Widget.StepUp.BottomNav"
         android:layout_width="match_parent"
-        android:layout_height="80dp"
+        android:layout_height="95dp"
         android:layout_alignParentBottom="true"
         android:background="@color/nav_bar"
         android:elevation="0dp"
@@ -434,3 +435,4 @@
         app:menu="@menu/menu_bottom_nav" />
 
 </RelativeLayout>
+
