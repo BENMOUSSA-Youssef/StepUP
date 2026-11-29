@@ -1,11 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
- Projet : Step Up
- Fichier : AndroidManifest.xml
- Description : Déclaration des 8 activités de l'application
- Responsable(s) :
- - HAJIB Yassine
--->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -23,6 +16,7 @@
         <activity
             android:name=".SplashActivity"
             android:exported="true"
+            android:theme="@style/Theme.StepUp.NoActionBar"
             android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -33,11 +27,13 @@
         <activity
             android:name=".LoginActivity"
             android:exported="false"
+            android:theme="@style/Theme.StepUp.NoActionBar"
             android:label="@string/title_login" />
 
         <activity
             android:name=".SportPickerActivity"
             android:exported="false"
+            android:theme="@style/Theme.StepUp.NoActionBar"
             android:label="@string/title_choose_sport" />
 
         <activity

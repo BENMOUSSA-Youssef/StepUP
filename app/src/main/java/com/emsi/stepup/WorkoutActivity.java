@@ -24,11 +24,13 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -43,6 +45,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import java.util.ArrayList;
+import java.util.Locale;
 
 public class WorkoutActivity extends AppCompatActivity implements LocationListener, SensorEventListener {
 
@@ -68,6 +71,7 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
     private TextView tvRoutePoints;
     private TextView tvTreadmillSpeed;
     private TextView tvTreadmillIncline;
+    private TextView tvTreadmillCurrentMode;
     private View layoutRouteCard;
     private View layoutTreadmill;
     private LinearLayout rowTreadmillSpeed;
@@ -164,6 +168,7 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
         tvRoutePoints = findViewById(R.id.tvRoutePoints);
         tvTreadmillSpeed = findViewById(R.id.tvTreadmillSpeed);
         tvTreadmillIncline = findViewById(R.id.tvTreadmillIncline);
+        tvTreadmillCurrentMode = findViewById(R.id.tvTreadmillCurrentMode);
         layoutRouteCard = findViewById(R.id.layoutRouteCard);
         layoutTreadmill = findViewById(R.id.layoutTreadmill);
         rowTreadmillSpeed = findViewById(R.id.rowTreadmillSpeed);
@@ -292,9 +297,7 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
         if (isTreadmill()) {
             layoutRouteCard.setVisibility(View.GONE);
             layoutTreadmill.setVisibility(View.VISIBLE);
-            boolean phoneOnMachine = (trackingMode == FitnessCalculator.MODE_TREADMILL_PHONE_ON_MACHINE)
-                    || !hasStepSensor;
-            rowTreadmillSpeed.setVisibility(phoneOnMachine ? View.VISIBLE : View.GONE);
+            rowTreadmillSpeed.setVisibility(View.VISIBLE);
         } else {
             layoutRouteCard.setVisibility(View.VISIBLE);
             layoutTreadmill.setVisibility(View.GONE);
@@ -322,25 +325,59 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
     }
 
     private void askTreadmillPhonePosition() {
-        String[] options = {
-                getString(R.string.treadmill_phone_on_me),
-                getString(R.string.treadmill_phone_on_machine)
-        };
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.treadmill_question_title)
-                .setItems(options, (dialog, which) -> {
-                    if (which == 0) {
-                        trackingMode = FitnessCalculator.MODE_TREADMILL_PHONE_ON_USER;
-                        ensureActivityRecognitionAndStartSensors();
-                    } else {
-                        trackingMode = FitnessCalculator.MODE_TREADMILL_PHONE_ON_MACHINE;
-                        stopStepSensors();
-                    }
-                    configureModeVisibility();
-                    refresh();
-                })
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_treadmill_position, null);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(dialogView)
                 .setCancelable(true)
-                .show();
+                .create();
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
+        RadioButton rbPhoneOnMe = dialogView.findViewById(R.id.rbPhoneOnMe);
+        RadioButton rbPhoneOnMachine = dialogView.findViewById(R.id.rbPhoneOnMachine);
+        View cardOnMe = dialogView.findViewById(R.id.cardOptionOnMe);
+        View cardOnMachine = dialogView.findViewById(R.id.cardOptionOnMachine);
+
+        if (trackingMode == FitnessCalculator.MODE_TREADMILL_PHONE_ON_USER) {
+            rbPhoneOnMe.setChecked(true);
+            rbPhoneOnMachine.setChecked(false);
+        } else {
+            rbPhoneOnMachine.setChecked(true);
+            rbPhoneOnMe.setChecked(false);
+        }
+
+        cardOnMe.setOnClickListener(v -> {
+            rbPhoneOnMe.setChecked(true);
+            rbPhoneOnMachine.setChecked(false);
+        });
+        cardOnMachine.setOnClickListener(v -> {
+            rbPhoneOnMachine.setChecked(true);
+            rbPhoneOnMe.setChecked(false);
+        });
+        rbPhoneOnMe.setOnCheckedChangeListener((btn, checked) -> {
+            if (checked) rbPhoneOnMachine.setChecked(false);
+        });
+        rbPhoneOnMachine.setOnCheckedChangeListener((btn, checked) -> {
+            if (checked) rbPhoneOnMe.setChecked(false);
+        });
+
+        dialogView.findViewById(R.id.btnCancelPosition).setOnClickListener(v -> dialog.dismiss());
+        dialogView.findViewById(R.id.btnConfirmPosition).setOnClickListener(v -> {
+            if (rbPhoneOnMe.isChecked()) {
+                trackingMode = FitnessCalculator.MODE_TREADMILL_PHONE_ON_USER;
+                ensureActivityRecognitionAndStartSensors();
+            } else {
+                trackingMode = FitnessCalculator.MODE_TREADMILL_PHONE_ON_MACHINE;
+                stopStepSensors();
+            }
+            configureModeVisibility();
+            refresh();
+            dialog.dismiss();
+        });
+
+        dialog.show();
     }
 
     private boolean hasLocationPermission() {
@@ -530,8 +567,14 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
                 tvTrackingStatus.setText(hasStepSensor
                         ? getString(R.string.treadmill_status_on_me, steps)
                         : getString(R.string.treadmill_status_on_me_no_sensor));
+                if (tvTreadmillCurrentMode != null) {
+                    tvTreadmillCurrentMode.setText("Mode : Téléphone sur vous " + (hasStepSensor ? "• Capteur actif" : "• Cadence estimée"));
+                }
             } else {
                 tvTrackingStatus.setText(R.string.treadmill_status_on_machine);
+                if (tvTreadmillCurrentMode != null) {
+                    tvTreadmillCurrentMode.setText(String.format(Locale.getDefault(), "Mode : Posé sur le tapis • Vitesse : %.1f km/h", treadmillSpeedKmh));
+                }
             }
         } else {
             tvInclineDisplay.setText("");

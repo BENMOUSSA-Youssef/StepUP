@@ -158,7 +158,9 @@ public class HistoryActivity extends BaseActivity {
                 w.getAvgSpeedKmh(), FitnessCalculator.formatPace(w.getAvgSpeedKmh()),
                 w.getCalories(), w.getSteps());
         if (w.getType() == FitnessCalculator.TYPE_TREADMILL) {
+            detail += "\n" + String.format(Locale.getDefault(), "Vitesse du tapis : %.1f km/h", w.getAvgSpeedKmh());
             detail += getString(R.string.detail_text_treadmill_extra, w.getInclinePercent());
+            detail += "\nPosition du téléphone : " + resolveModeLabel(w.getTrackingMode());
         }
         tvDetail.setText(detail);
 

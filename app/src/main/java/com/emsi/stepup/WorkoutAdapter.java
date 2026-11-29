@@ -49,9 +49,16 @@ public class WorkoutAdapter extends ArrayAdapter<Workout> {
             String name = (t >= 0 && t < typeNames.length) ? typeNames[t] : typeNames[0];
             tvType.setText(name);
             tvDate.setText(w.getDate());
-            tvInfo.setText(getContext().getString(R.string.item_info,
-                    w.getDistanceKm(), Math.max(1, w.getDurationSeconds() / 60),
-                    w.getCalories(), FitnessCalculator.formatPace(w.getAvgSpeedKmh())));
+            if (t == FitnessCalculator.TYPE_TREADMILL) {
+                String modeBrief = (w.getTrackingMode() == FitnessCalculator.MODE_TREADMILL_PHONE_ON_USER) ? "Sur soi" : "Posé";
+                tvInfo.setText(String.format(java.util.Locale.getDefault(), "%.2f km • %d min • %d kcal • %.1f km/h (%s)",
+                        w.getDistanceKm(), Math.max(1, w.getDurationSeconds() / 60),
+                        w.getCalories(), w.getAvgSpeedKmh(), modeBrief));
+            } else {
+                tvInfo.setText(getContext().getString(R.string.item_info,
+                        w.getDistanceKm(), Math.max(1, w.getDurationSeconds() / 60),
+                        w.getCalories(), FitnessCalculator.formatPace(w.getAvgSpeedKmh())));
+            }
 
             if (ivIcon != null) {
                 if (t == FitnessCalculator.TYPE_RUN) {

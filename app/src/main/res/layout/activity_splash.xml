@@ -45,11 +45,10 @@
             android:layout_marginBottom="24dp">
 
             <ImageView
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_sport_run"
-                app:tint="@color/primary"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:src="@drawable/logo_stepup"
                 android:contentDescription="@string/cd_logo" />
         </com.google.android.material.card.MaterialCardView>
 
