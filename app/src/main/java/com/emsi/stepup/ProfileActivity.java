@@ -84,8 +84,8 @@ public class ProfileActivity extends BaseActivity {
 
         // Spinner niveau d'activité
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
-                this, R.array.activity_levels, android.R.layout.simple_spinner_item);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                this, R.array.activity_levels, R.layout.item_spinner);
+        adapter.setDropDownViewResource(R.layout.item_spinner_dropdown);
         spLevel.setAdapter(adapter);
 
         updateProfileUI(adapter);
@@ -223,3 +223,4 @@ public class ProfileActivity extends BaseActivity {
         }
     }
 }
+

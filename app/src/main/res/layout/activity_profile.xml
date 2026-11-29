@@ -392,7 +392,8 @@
                         android:id="@+id/spLevel"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
-                        android:background="@drawable/bg_input" />
+                        android:background="@drawable/bg_spinner"
+                        android:popupBackground="@color/card" />
 
                     <!-- Bouton Enregistrer -->
                     <com.google.android.material.button.MaterialButton
@@ -512,4 +513,6 @@
         app:menu="@menu/menu_bottom_nav" />
 
 </RelativeLayout>
+
+
 
