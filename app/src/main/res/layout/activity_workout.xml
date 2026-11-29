@@ -26,35 +26,40 @@
             android:paddingTop="16dp"
             android:paddingBottom="24dp">
 
-            <!-- En-tête : Titre du sport + Badge statut GPS -->
+            <!-- En-tête : Titre du sport sur une ligne, Badge statut en dessous -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
+                android:orientation="vertical"
                 android:layout_marginBottom="14dp">
 
+                <!-- Ligne 1 : Titre du type de sport -->
                 <TextView
                     android:id="@+id/tvWorkoutType"
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:textColor="@color/text_primary"
                     android:textSize="22sp"
                     android:textStyle="bold"
+                    android:singleLine="true"
+                    android:ellipsize="end"
                     tools:text="Course à pied" />
 
-                <!-- Badge statut GPS / Capteur -->
+                <!-- Ligne 2 : Badge statut GPS / Capteur -->
                 <TextView
                     android:id="@+id/tvTrackingStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
                     android:background="@drawable/bg_pill_accent"
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="6dp"
                     android:textColor="@color/accent"
                     android:textSize="12sp"
                     android:textStyle="bold"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:maxWidth="320dp"
                     tools:text="📍 GPS actif" />
             </LinearLayout>
 

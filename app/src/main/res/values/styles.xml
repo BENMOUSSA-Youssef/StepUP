@@ -76,4 +76,15 @@
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/text_primary</item>
     </style>
+
+    <!-- Style BottomNav : Plat, sans coins arrondis, sans indicateur bulle -->
+    <style name="Widget.StepUp.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="itemActiveIndicatorStyle">@null</item>
+        <item name="itemRippleColor">@null</item>
+        <item name="android:background">@color/nav_bar</item>
+        <item name="android:elevation">0dp</item>
+        <item name="shapeAppearance">@null</item>
+        <item name="shapeAppearanceOverlay">@null</item>
+        <item name="backgroundTint">@null</item>
+    </style>
 </resources>

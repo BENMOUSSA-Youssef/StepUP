@@ -27,6 +27,8 @@
         <item name="android:navigationBarColor">@color/nav_bar</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="actionBarStyle">@style/Widget.StepUp.ActionBar</item>
+        <!-- Supprimer les coins arrondis et l'indicateur bulle de la BottomNav -->
+        <item name="bottomNavigationStyle">@style/Widget.StepUp.BottomNav</item>
     </style>
 
     <style name="Theme.StepUp.NoActionBar" parent="Theme.Material3.Dark.NoActionBar">
