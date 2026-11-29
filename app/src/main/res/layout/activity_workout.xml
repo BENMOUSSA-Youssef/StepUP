@@ -2,7 +2,7 @@
 <!--
  Projet : Step Up
  Fichier : activity_workout.xml
- Description : Interface graphique d'enregistrement d'une séance (chrono, pas, distance, calories)
+ Description : Interface d'enregistrement d'une séance (GPS, parcours, tapis roulant, calories physiologiques)
  Responsable(s) :
  - HAJIB Yassine
 -->
@@ -15,7 +15,7 @@
         android:layout_height="wrap_content"
         android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <TextView
             android:id="@+id/tvWorkoutType"
@@ -23,14 +23,27 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
 
+        <TextView
+            android:id="@+id/tvTrackingStatus"
+            style="@style/TextLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_card"
+            android:gravity="center"
+            android:padding="10dp"
+            android:textColor="@color/primary_dark"
+            android:textStyle="bold" />
+
+        <!-- Chronomètre -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_card"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="20dp">
 
             <TextView
                 style="@style/TextLabel"
@@ -44,25 +57,20 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:textColor="@color/primary_dark"
-                android:textSize="52sp"
+                android:textSize="48sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- Grille de métriques (Distance, Calories, Vitesse/Allure, Pas) -->
         <TableLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_card"
-            android:padding="16dp"
+            android:padding="14dp"
             android:stretchColumns="*">
 
             <TableRow>
-
-                <TextView
-                    style="@style/TextLabel"
-                    android:gravity="center"
-                    android:text="@string/steps_unit" />
-
                 <TextView
                     style="@style/TextLabel"
                     android:gravity="center"
@@ -75,12 +83,6 @@
             </TableRow>
 
             <TableRow android:layout_marginTop="4dp">
-
-                <TextView
-                    android:id="@+id/tvSteps"
-                    style="@style/TextValue"
-                    android:gravity="center" />
-
                 <TextView
                     android:id="@+id/tvDistance"
                     style="@style/TextValue"
@@ -91,14 +93,189 @@
                     style="@style/TextValue"
                     android:gravity="center" />
             </TableRow>
+
+            <TableRow android:layout_marginTop="12dp">
+                <TextView
+                    style="@style/TextLabel"
+                    android:gravity="center"
+                    android:text="@string/speed_label" />
+
+                <TextView
+                    android:id="@+id/tvStepsHeader"
+                    style="@style/TextLabel"
+                    android:gravity="center"
+                    android:text="@string/steps_unit" />
+            </TableRow>
+
+            <TableRow android:layout_marginTop="4dp">
+                <TextView
+                    android:id="@+id/tvSpeed"
+                    style="@style/TextValue"
+                    android:gravity="center"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/tvSteps"
+                    style="@style/TextValue"
+                    android:gravity="center"
+                    android:textSize="16sp" />
+            </TableRow>
+
+            <TableRow android:layout_marginTop="6dp">
+                <TextView
+                    android:id="@+id/tvPace"
+                    style="@style/TextLabel"
+                    android:gravity="center" />
+
+                <TextView
+                    android:id="@+id/tvInclineDisplay"
+                    style="@style/TextLabel"
+                    android:gravity="center" />
+            </TableRow>
         </TableLayout>
+
+        <!-- Carte de tracé GPS (sports en extérieur) -->
+        <LinearLayout
+            android:id="@+id/layoutRouteCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/TextValue"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/route_title"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/tvRoutePoints"
+                    style="@style/TextLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <com.emsi.stepup.RouteMapView
+                android:id="@+id/routeMapView"
+                android:layout_width="match_parent"
+                android:layout_height="170dp"
+                android:layout_marginTop="8dp" />
+        </LinearLayout>
+
+        <!-- Panneau Tapis roulant (vitesse, inclinaison, position du téléphone) -->
+        <LinearLayout
+            android:id="@+id/layoutTreadmill"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="14dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/rowTreadmillSpeed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/TextLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/speed_label" />
+
+                <Button
+                    android:id="@+id/btnSpeedMinus"
+                    style="@style/Widget.StepUp.Button.Outline"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:minHeight="40dp"
+                    android:text="-" />
+
+                <TextView
+                    android:id="@+id/tvTreadmillSpeed"
+                    style="@style/TextValue"
+                    android:layout_width="96dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textSize="16sp" />
+
+                <Button
+                    android:id="@+id/btnSpeedPlus"
+                    style="@style/Widget.StepUp.Button.Outline"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:minHeight="40dp"
+                    android:text="+" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/TextLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/incline_label" />
+
+                <Button
+                    android:id="@+id/btnInclineMinus"
+                    style="@style/Widget.StepUp.Button.Outline"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:minHeight="40dp"
+                    android:text="-" />
+
+                <TextView
+                    android:id="@+id/tvTreadmillIncline"
+                    style="@style/TextValue"
+                    android:layout_width="96dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textSize="16sp" />
+
+                <Button
+                    android:id="@+id/btnInclinePlus"
+                    style="@style/Widget.StepUp.Button.Outline"
+                    android:layout_width="48dp"
+                    android:layout_height="40dp"
+                    android:minHeight="40dp"
+                    android:text="+" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnTreadmillMode"
+                style="@style/Widget.StepUp.Button.Outline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/btn_change_treadmill_mode"
+                android:textSize="14sp" />
+        </LinearLayout>
 
         <Button
             android:id="@+id/btnToggle"
             style="@style/Widget.StepUp.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="18dp"
             android:text="@string/btn_start" />
 
         <Button
@@ -114,7 +291,7 @@
             style="@style/TextLabel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
             android:gravity="center"
             android:text="@string/simulation_note" />
     </LinearLayout>

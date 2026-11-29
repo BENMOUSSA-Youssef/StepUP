@@ -81,12 +81,14 @@
 
     <!-- Types de séance -->
     <string name="type_walk">Marche</string>
-    <string name="type_run">Course</string>
+    <string name="type_run">Course à pied</string>
     <string name="type_bike">Vélo</string>
+    <string name="type_treadmill">Tapis roulant</string>
     <string-array name="workout_types">
         <item>@string/type_walk</item>
         <item>@string/type_run</item>
         <item>@string/type_bike</item>
+        <item>@string/type_treadmill</item>
     </string-array>
 
     <!-- Accueil -->
@@ -108,41 +110,82 @@
     <string name="last_workout">Dernière séance : %1$s</string>
     <string name="no_workout">Aucune séance enregistrée</string>
     <string name="workout_done_title">Séance terminée</string>
-    <string name="workout_done_msg">Durée : %1$s\nPas : %2$d\nDistance : %3$.2f km\nCalories : %4$d kcal</string>
+    <string name="workout_done_msg">Durée : %1$s\nDistance : %2$.2f km\nVitesse moy. : %3$.1f km/h\nCalories : %4$d kcal\nPas : %5$d</string>
 
     <!-- Séance -->
     <string name="workout_type_label">Activité : %1$s</string>
     <string name="label_time">Durée</string>
+    <string name="speed_label">Vitesse</string>
+    <string name="pace_label">Allure</string>
+    <string name="incline_label">Inclinaison</string>
     <string name="btn_start">Démarrer</string>
     <string name="btn_pause">Pause</string>
     <string name="btn_resume">Reprendre</string>
     <string name="btn_finish">Terminer la séance</string>
-    <string name="simulation_note">Mode simulation : les capteurs réels seront ajoutés dans la suite du projet.</string>
+    <string name="simulation_note">Les calories sont calculées selon votre profil corporel (poids, taille, âge, sexe), la distance et la durée.</string>
     <string name="confirm_finish_title">Terminer la séance ?</string>
     <string name="confirm_finish_msg">La séance sera enregistrée dans votre historique.</string>
     <string name="toast_empty_workout">Démarrez la séance avant de la terminer</string>
+    <string name="menu_toggle_sim">Mode démo (simuler déplacement)</string>
     <string name="menu_reset">Réinitialiser</string>
     <string name="menu_help">Aide</string>
     <string name="help_title">Aide</string>
-    <string name="help_msg">Appuyez sur Démarrer pour lancer le chronomètre, sur Pause pour l\'interrompre, puis sur Terminer la séance pour l\'enregistrer.</string>
+    <string name="help_msg">Sports en extérieur (Marche, Course à pied, Vélo) : autorisez la localisation GPS pour mesurer votre distance réelle et tracer votre parcours.\n\nTapis roulant : choisissez si vous gardez le téléphone sur vous (capteur de pas) ou si vous le posez sur le tapis (vitesse + inclinaison).</string>
+
+    <!-- GPS & Tapis roulant -->
+    <string name="gps_permission_title">Autorisation de localisation</string>
+    <string name="gps_permission_msg">Pour suivre votre distance, votre vitesse et tracer votre parcours en extérieur (%1$s), Step Up a besoin d\'accéder à votre position GPS.</string>
+    <string name="btn_grant_location">Autoriser le GPS</string>
+    <string name="gps_status_searching">📍 Recherche du signal GPS…</string>
+    <string name="gps_status_active">📍 GPS actif (précision ±%1$dm • %2$d pts)</string>
+    <string name="gps_status_denied">⚠️ Localisation refusée — touchez pour autoriser ou activez le mode démo</string>
+    <string name="gps_status_disabled">⚠️ GPS désactivé sur l\'appareil — activez la localisation</string>
+    <string name="gps_status_sim">🧪 Mode démo actif (déplacement simulé)</string>
+    <string name="route_title">Parcours GPS</string>
+    <string name="route_waiting_gps">En attente de points GPS…</string>
+    <string name="route_points_count">%1$d points enregistrés</string>
+
+    <string name="treadmill_question_title">Position du téléphone (Tapis roulant)</string>
+    <string name="treadmill_question_msg">Comment utilisez-vous votre téléphone pendant la séance sur tapis roulant ?</string>
+    <string name="treadmill_phone_on_me">Je garde le téléphone sur moi (capteur de pas)</string>
+    <string name="treadmill_phone_on_machine">Je pose le téléphone sur le tapis (réglages manuels)</string>
+    <string name="treadmill_status_on_me">🏃 Tapis • Téléphone sur moi (%1$d pas détectés)</string>
+    <string name="treadmill_status_on_me_no_sensor">🏃 Tapis • Téléphone sur moi (capteur indisponible, vitesse estimée)</string>
+    <string name="treadmill_status_on_machine">📱 Tapis • Posé sur le tapis (calcul selon vitesse &amp; inclinaison)</string>
+    <string name="treadmill_speed_value">%1$.1f km/h</string>
+    <string name="treadmill_incline_value">%1$.1f %%</string>
+    <string name="btn_change_treadmill_mode">Changer la position du téléphone</string>
 
     <!-- Statistiques -->
     <string name="period_day">Jour</string>
     <string name="period_week">Semaine</string>
     <string name="period_month">Mois</string>
+    <string name="metric_steps">Pas</string>
+    <string name="metric_distance">Distance</string>
+    <string name="metric_calories">Calories</string>
     <string name="show_goal_line">Afficher la ligne d\'objectif</string>
     <string name="chart_title_day">Pas par tranche de 2 h (aujourd\'hui)</string>
     <string name="chart_title_week">Pas par jour (7 derniers jours)</string>
     <string name="chart_title_month">Pas par jour (30 derniers jours)</string>
+    <string name="chart_title_distance_week">Distance (km) – 7 derniers jours</string>
+    <string name="chart_title_distance_month">Distance (km) – 30 derniers jours</string>
+    <string name="chart_title_calories_week">Calories (kcal) – 7 derniers jours</string>
+    <string name="chart_title_calories_month">Calories (kcal) – 30 derniers jours</string>
     <string name="stat_total">Total</string>
     <string name="stat_average">Moyenne</string>
     <string name="stat_best">Meilleur moment</string>
     <string name="stat_trend">Tendance</string>
     <string name="steps_value">%1$d pas</string>
+    <string name="km_value">%1$.2f km</string>
+    <string name="kcal_value">%1$d kcal</string>
     <string name="best_value">%1$s : %2$d pas</string>
+    <string name="best_value_km">%1$s : %2$.2f km</string>
+    <string name="best_value_kcal">%1$s : %2$d kcal</string>
     <string name="trend_up">↗ En hausse (+%1$d %%)</string>
     <string name="trend_down">↘ En baisse (%1$d %%)</string>
     <string name="trend_stable">→ Stable</string>
+    <string name="sport_breakdown_title">Répartition par sport</string>
+    <string name="sport_breakdown_row">%1$d séance(s) • %2$.2f km • %3$d kcal</string>
     <string name="btn_view_history">Voir l\'historique</string>
 
     <!-- Objectifs -->
@@ -168,13 +211,18 @@
     <string name="btn_reset">Tout afficher</string>
     <string name="filter_all">Toutes</string>
     <string name="detail_hint">Touchez une séance pour voir ses détails.\nAppui long pour la supprimer.</string>
-    <string name="detail_text">Type : %1$s\nDate : %2$s\nDurée : %3$s\nPas : %4$d\nDistance : %5$.2f km\nCalories : %6$d kcal</string>
+    <string name="detail_text">Sport : %1$s (%2$s)\nDate : %3$s\nDurée : %4$s\nDistance : %5$.2f km\nVitesse moy. : %6$.1f km/h • Allure : %7$s\nCalories : %8$d kcal • Pas : %9$d</string>
+    <string name="detail_text_treadmill_extra">\nInclinaison : %1$.1f %%</string>
+    <string name="mode_gps">GPS extérieur</string>
+    <string name="mode_treadmill_on_user">Tapis • Téléphone sur soi</string>
+    <string name="mode_treadmill_on_machine">Tapis • Téléphone posé</string>
+    <string name="mode_simulation">Mode démo</string>
     <string name="empty_list">Aucune séance pour ce filtre</string>
     <string name="confirm_delete_title">Supprimer la séance ?</string>
     <string name="confirm_delete_msg">Cette action est définitive.</string>
     <string name="btn_delete">Supprimer</string>
     <string name="toast_deleted">Séance supprimée</string>
-    <string name="item_info">%1$d pas • %2$.2f km • %3$d min</string>
+    <string name="item_info">%1$.2f km • %2$d min • %3$d kcal • %4$s</string>
 
     <!-- Menus -->
     <string name="menu_profile">Profil</string>

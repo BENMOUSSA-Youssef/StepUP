@@ -10,6 +10,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
+        android:id="@+id/action_toggle_sim"
+        android:title="@string/menu_toggle_sim"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_reset"
         android:title="@string/menu_reset"
         app:showAsAction="never" />

@@ -1,7 +1,7 @@
 /*
  * Projet : Step Up
  * Fichier : StatsActivity.java
- * Description : Statistiques et graphique (jour, semaine, mois), moyenne, meilleur moment, tendance
+ * Description : Statistiques et graphiques (pas, distance, calories sur jour/semaine/mois + répartition par sport)
  * Responsable(s) :
  * - DARAANE Yahya
  */
@@ -18,10 +18,15 @@ import java.util.List;
 
 public class StatsActivity extends BaseActivity {
 
-    // Répartition fictive des pas de la journée sur 12 tranches de 2 heures (en %)
+    // Répartition des pas/activités de la journée sur 12 tranches de 2 heures (en %)
     private static final int[] DAY_PERCENT = {0, 0, 2, 8, 14, 10, 12, 12, 10, 14, 12, 6};
 
+    private static final int METRIC_STEPS = 0;
+    private static final int METRIC_DISTANCE = 1;
+    private static final int METRIC_CALORIES = 2;
+
     private RadioGroup rgPeriod;
+    private RadioGroup rgMetric;
     private CheckBox cbGoalLine;
     private BarChartView chart;
     private TextView tvChartTitle;
@@ -29,6 +34,7 @@ public class StatsActivity extends BaseActivity {
     private TextView tvAverage;
     private TextView tvBest;
     private TextView tvTrend;
+    private TextView tvSportBreakdown;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,6 +43,7 @@ public class StatsActivity extends BaseActivity {
         enableBack();
 
         rgPeriod = findViewById(R.id.rgPeriod);
+        rgMetric = findViewById(R.id.rgMetric);
         cbGoalLine = findViewById(R.id.cbGoalLine);
         chart = findViewById(R.id.chart);
         tvChartTitle = findViewById(R.id.tvChartTitle);
@@ -44,9 +51,9 @@ public class StatsActivity extends BaseActivity {
         tvAverage = findViewById(R.id.tvAverage);
         tvBest = findViewById(R.id.tvBest);
         tvTrend = findViewById(R.id.tvTrend);
+        tvSportBreakdown = findViewById(R.id.tvSportBreakdown);
         Button btnHistory = findViewById(R.id.btnHistory);
 
-        // Période reçue par Intent (getStringExtra)
         String period = getIntent().getStringExtra(DataStore.EXTRA_PERIOD);
         if ("day".equals(period)) {
             rgPeriod.check(R.id.rbDay);
@@ -57,6 +64,7 @@ public class StatsActivity extends BaseActivity {
         }
 
         rgPeriod.setOnCheckedChangeListener((group, checkedId) -> refresh());
+        rgMetric.setOnCheckedChangeListener((group, checkedId) -> refresh());
         cbGoalLine.setOnCheckedChangeListener((button, checked) -> refresh());
 
         btnHistory.setOnClickListener(v -> {
@@ -69,29 +77,49 @@ public class StatsActivity extends BaseActivity {
         refresh();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refresh();
+    }
+
+    private int selectedMetric() {
+        int checked = rgMetric.getCheckedRadioButtonId();
+        if (checked == R.id.rbMetricDistance) {
+            return METRIC_DISTANCE;
+        }
+        if (checked == R.id.rbMetricCalories) {
+            return METRIC_CALORIES;
+        }
+        return METRIC_STEPS;
+    }
+
     private void refresh() {
         int checked = rgPeriod.getCheckedRadioButtonId();
         boolean isDay = checked == R.id.rbDay;
+        boolean isWeek = checked == R.id.rbWeek;
+        int metric = selectedMetric();
 
         float[] values;
         String[] labels;
-        String[] details;   // libellés utilisés pour "meilleur moment"
-        int titleRes;
+        String[] details;
 
         if (isDay) {
+            DayRecord today = DataStore.getTodayRecord();
+            double baseTotal = (metric == METRIC_DISTANCE) ? today.getDistanceKm()
+                    : (metric == METRIC_CALORIES ? today.getCalories() : today.getSteps());
             int n = DAY_PERCENT.length;
             values = new float[n];
             labels = new String[n];
             details = new String[n];
             for (int i = 0; i < n; i++) {
-                values[i] = DataStore.todaySteps * DAY_PERCENT[i] / 100f;
+                values[i] = (float) (baseTotal * DAY_PERCENT[i] / 100.0);
                 labels[i] = String.valueOf(i * 2);
                 details[i] = (i * 2) + "h-" + (i * 2 + 2) + "h";
             }
-            titleRes = R.string.chart_title_day;
         } else {
             List<DayRecord> list = DataStore.days;
-            int wanted = checked == R.id.rbWeek ? 7 : 30;
+            int wanted = isWeek ? 7 : 30;
             int start = Math.max(0, list.size() - wanted);
             int n = list.size() - start;
             values = new float[n];
@@ -99,22 +127,42 @@ public class StatsActivity extends BaseActivity {
             details = new String[n];
             for (int i = 0; i < n; i++) {
                 DayRecord d = list.get(start + i);
-                values[i] = d.getSteps();
-                labels[i] = (checked == R.id.rbWeek) ? d.getDayName() : d.getShortDate();
+                if (metric == METRIC_DISTANCE) {
+                    values[i] = (float) d.getDistanceKm();
+                } else if (metric == METRIC_CALORIES) {
+                    values[i] = d.getCalories();
+                } else {
+                    values[i] = d.getSteps();
+                }
+                labels[i] = isWeek ? d.getDayName() : d.getShortDate();
                 details[i] = d.getShortDate();
             }
-            titleRes = checked == R.id.rbWeek ? R.string.chart_title_week : R.string.chart_title_month;
         }
 
-        cbGoalLine.setEnabled(!isDay);
-        float goalLine = (cbGoalLine.isChecked() && !isDay) ? DataStore.goal : 0f;
+        boolean showGoal = !isDay && metric == METRIC_STEPS;
+        cbGoalLine.setEnabled(showGoal);
+        float goalLine = (cbGoalLine.isChecked() && showGoal) ? DataStore.goal : 0f;
 
-        tvChartTitle.setText(titleRes);
+        tvChartTitle.setText(resolveChartTitle(isDay, isWeek, metric));
         chart.setData(values, labels, goalLine);
-        computeStats(values, details);
+        computeStats(values, details, metric);
+        refreshSportBreakdown();
     }
 
-    private void computeStats(float[] values, String[] details) {
+    private int resolveChartTitle(boolean isDay, boolean isWeek, int metric) {
+        if (metric == METRIC_DISTANCE) {
+            return isDay ? R.string.metric_distance
+                    : (isWeek ? R.string.chart_title_distance_week : R.string.chart_title_distance_month);
+        }
+        if (metric == METRIC_CALORIES) {
+            return isDay ? R.string.metric_calories
+                    : (isWeek ? R.string.chart_title_calories_week : R.string.chart_title_calories_month);
+        }
+        return isDay ? R.string.chart_title_day
+                : (isWeek ? R.string.chart_title_week : R.string.chart_title_month);
+    }
+
+    private void computeStats(float[] values, String[] details, int metric) {
         int n = values.length;
         if (n == 0) {
             return;
@@ -129,7 +177,6 @@ public class StatsActivity extends BaseActivity {
             }
         }
 
-        // Tendance : moyenne de la 2e moitié comparée à celle de la 1re moitié
         int half = n / 2;
         float firstSum = 0;
         float secondSum = 0;
@@ -142,11 +189,21 @@ public class StatsActivity extends BaseActivity {
         }
         float firstAvg = half > 0 ? firstSum / half : 0;
         float secondAvg = secondSum / (n - half);
-        int percent = Math.round((secondAvg - firstAvg) * 100f / Math.max(firstAvg, 1f));
+        int percent = Math.round((secondAvg - firstAvg) * 100f / Math.max(firstAvg, 0.1f));
 
-        tvTotal.setText(getString(R.string.steps_value, Math.round(total)));
-        tvAverage.setText(getString(R.string.steps_value, Math.round(total / n)));
-        tvBest.setText(getString(R.string.best_value, details[bestIndex], Math.round(values[bestIndex])));
+        if (metric == METRIC_DISTANCE) {
+            tvTotal.setText(getString(R.string.km_value, total));
+            tvAverage.setText(getString(R.string.km_value, total / n));
+            tvBest.setText(getString(R.string.best_value_km, details[bestIndex], values[bestIndex]));
+        } else if (metric == METRIC_CALORIES) {
+            tvTotal.setText(getString(R.string.kcal_value, Math.round(total)));
+            tvAverage.setText(getString(R.string.kcal_value, Math.round(total / n)));
+            tvBest.setText(getString(R.string.best_value_kcal, details[bestIndex], Math.round(values[bestIndex])));
+        } else {
+            tvTotal.setText(getString(R.string.steps_value, Math.round(total)));
+            tvAverage.setText(getString(R.string.steps_value, Math.round(total / n)));
+            tvBest.setText(getString(R.string.best_value, details[bestIndex], Math.round(values[bestIndex])));
+        }
 
         if (percent >= 3) {
             tvTrend.setText(getString(R.string.trend_up, percent));
@@ -155,5 +212,31 @@ public class StatsActivity extends BaseActivity {
         } else {
             tvTrend.setText(R.string.trend_stable);
         }
+    }
+
+    private void refreshSportBreakdown() {
+        String[] types = getResources().getStringArray(R.array.workout_types);
+        int[] counts = new int[types.length];
+        double[] dists = new double[types.length];
+        int[] kcals = new int[types.length];
+
+        for (Workout w : DataStore.workouts) {
+            int t = w.getType();
+            if (t >= 0 && t < types.length) {
+                counts[t]++;
+                dists[t] += w.getDistanceKm();
+                kcals[t] += w.getCalories();
+            }
+        }
+
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < types.length; i++) {
+            if (i > 0) {
+                sb.append('\n');
+            }
+            sb.append(types[i]).append(" : ")
+                    .append(getString(R.string.sport_breakdown_row, counts[i], dists[i], kcals[i]));
+        }
+        tvSportBreakdown.setText(sb.toString());
     }
 }

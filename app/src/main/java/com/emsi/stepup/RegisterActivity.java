@@ -14,6 +14,7 @@ import android.view.MenuItem;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.RadioButton;
 import android.widget.Toast;
 
 import androidx.appcompat.app.ActionBar;
@@ -25,6 +26,7 @@ public class RegisterActivity extends AppCompatActivity {
     private EditText etEmail;
     private EditText etPassword;
     private EditText etConfirm;
+    private RadioButton rbMale;
     private CheckBox cbTerms;
     private Button btnRegister;
     private Button btnHaveAccount;
@@ -32,6 +34,7 @@ public class RegisterActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        DataStore.init(this);
         setContentView(R.layout.activity_register);
 
         ActionBar bar = getSupportActionBar();
@@ -43,6 +46,7 @@ public class RegisterActivity extends AppCompatActivity {
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
         etConfirm = findViewById(R.id.etConfirm);
+        rbMale = findViewById(R.id.rbMale);
         cbTerms = findViewById(R.id.cbTerms);
         btnRegister = findViewById(R.id.btnRegister);
         btnHaveAccount = findViewById(R.id.btnHaveAccount);
@@ -77,7 +81,8 @@ public class RegisterActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.err_terms, Toast.LENGTH_SHORT).show();
             return;
         }
-        if (!DataStore.register(name, email, password)) {
+        boolean isMale = rbMale == null || rbMale.isChecked();
+        if (!DataStore.register(name, email, password, isMale)) {
             etEmail.setError(getString(R.string.err_user_exists));
             return;
         }

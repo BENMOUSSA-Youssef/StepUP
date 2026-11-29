@@ -12,6 +12,7 @@ import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.RadioButton;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -21,6 +22,8 @@ public class ProfileActivity extends BaseActivity {
     private EditText etAge;
     private EditText etHeight;
     private EditText etWeight;
+    private RadioButton rbMale;
+    private RadioButton rbFemale;
     private Spinner spLevel;
 
     @Override
@@ -33,6 +36,8 @@ public class ProfileActivity extends BaseActivity {
         etAge = findViewById(R.id.etAge);
         etHeight = findViewById(R.id.etHeight);
         etWeight = findViewById(R.id.etWeight);
+        rbMale = findViewById(R.id.rbProfileMale);
+        rbFemale = findViewById(R.id.rbProfileFemale);
         spLevel = findViewById(R.id.spLevel);
         Button btnSave = findViewById(R.id.btnSave);
         Button btnLogout = findViewById(R.id.btnLogout);
@@ -50,6 +55,11 @@ public class ProfileActivity extends BaseActivity {
         etAge.setText(String.valueOf(DataStore.age));
         etHeight.setText(String.valueOf(DataStore.heightCm));
         etWeight.setText(String.valueOf(DataStore.weightKg));
+        rbMale.setChecked(DataStore.isMale);
+        rbFemale.setChecked(!DataStore.isMale);
+        if (DataStore.activityLevel >= 0 && DataStore.activityLevel < adapter.getCount()) {
+            spLevel.setSelection(DataStore.activityLevel);
+        }
 
         btnSave.setOnClickListener(v -> saveProfile());
         btnLogout.setOnClickListener(v -> confirmLogout());
@@ -59,6 +69,8 @@ public class ProfileActivity extends BaseActivity {
         int age = parse(etAge);
         int height = parse(etHeight);
         int weight = parse(etWeight);
+        boolean isMale = rbMale.isChecked();
+        int level = spLevel.getSelectedItemPosition();
 
         if (age < 10 || age > 100) {
             etAge.setError(getString(R.string.err_age));
@@ -73,6 +85,8 @@ public class ProfileActivity extends BaseActivity {
             return;
         }
 
+        DataStore.saveCurrentUserProfile(age, height, weight, isMale, level);
+
         // Les valeurs sont transmises à HomeActivity qui les applique
         Intent intent = new Intent(this, HomeActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -80,6 +94,8 @@ public class ProfileActivity extends BaseActivity {
         intent.putExtra(DataStore.EXTRA_AGE, age);
         intent.putExtra(DataStore.EXTRA_HEIGHT, height);
         intent.putExtra(DataStore.EXTRA_WEIGHT, weight);
+        intent.putExtra(DataStore.EXTRA_IS_MALE, isMale);
+        intent.putExtra(DataStore.EXTRA_ACTIVITY_LEVEL, level);
         Toast.makeText(this, R.string.toast_profile_saved, Toast.LENGTH_SHORT).show();
         startActivity(intent);
         finish();

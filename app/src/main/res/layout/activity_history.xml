@@ -79,13 +79,26 @@
         android:text="@string/empty_list"
         android:visibility="gone" />
 
-    <TextView
-        android:id="@+id/tvDetail"
-        style="@style/TextLabel"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:background="@drawable/bg_card"
-        android:padding="14dp"
-        android:textColor="@color/text_primary" />
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <TextView
+            android:id="@+id/tvDetail"
+            style="@style/TextLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/text_primary" />
+
+        <com.emsi.stepup.RouteMapView
+            android:id="@+id/historyRouteMap"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:layout_marginTop="8dp"
+            android:visibility="gone" />
+    </LinearLayout>
 </LinearLayout>

@@ -2,7 +2,7 @@
 <!--
  Projet : Step Up
  Fichier : activity_stats.xml
- Description : Interface graphique des statistiques (graphique, moyenne, meilleur moment, tendance)
+ Description : Interface graphique des statistiques (graphiques pas/distance/calories, répartition par sport)
  Responsable(s) :
  - DARAANE Yahya
 -->
@@ -45,6 +45,36 @@
                 android:text="@string/period_month" />
         </RadioGroup>
 
+        <RadioGroup
+            android:id="@+id/rgMetric"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/rbMetricSteps"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:checked="true"
+                android:text="@string/metric_steps" />
+
+            <RadioButton
+                android:id="@+id/rbMetricDistance"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/metric_distance" />
+
+            <RadioButton
+                android:id="@+id/rbMetricCalories"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/metric_calories" />
+        </RadioGroup>
+
         <CheckBox
             android:id="@+id/cbGoalLine"
             android:layout_width="match_parent"
@@ -69,7 +99,7 @@
             <com.emsi.stepup.BarChartView
                 android:id="@+id/chart"
                 android:layout_width="match_parent"
-                android:layout_height="240dp"
+                android:layout_height="220dp"
                 android:layout_marginTop="8dp" />
         </LinearLayout>
 
@@ -133,6 +163,31 @@
                     android:textSize="16sp" />
             </TableRow>
         </TableLayout>
+
+        <!-- Répartition par sport -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                style="@style/TextValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/sport_breakdown_title"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/tvSportBreakdown"
+                style="@style/TextLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/text_primary" />
+        </LinearLayout>
 
         <Button
             android:id="@+id/btnHistory"

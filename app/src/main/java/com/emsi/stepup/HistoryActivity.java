@@ -9,6 +9,7 @@ package com.emsi.stepup;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.ListView;
 import android.widget.PopupMenu;
@@ -19,12 +20,14 @@ import androidx.appcompat.app.AlertDialog;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
 
 public class HistoryActivity extends BaseActivity {
 
     private TextView tvDaySummary;
     private TextView tvDetail;
+    private RouteMapView historyRouteMap;
     private Button btnPickDate;
     private Button btnFilter;
     private ListView lvWorkouts;
@@ -43,6 +46,7 @@ public class HistoryActivity extends BaseActivity {
 
         tvDaySummary = findViewById(R.id.tvDaySummary);
         tvDetail = findViewById(R.id.tvDetail);
+        historyRouteMap = findViewById(R.id.historyRouteMap);
         btnPickDate = findViewById(R.id.btnPickDate);
         btnFilter = findViewById(R.id.btnFilter);
         Button btnReset = findViewById(R.id.btnReset);
@@ -78,6 +82,7 @@ public class HistoryActivity extends BaseActivity {
             btnFilter.setText(R.string.btn_filter);
             showDaySummary(DataStore.todayString());
             tvDetail.setText(R.string.detail_hint);
+            historyRouteMap.setVisibility(View.GONE);
             refreshList();
         });
     }
@@ -112,10 +117,38 @@ public class HistoryActivity extends BaseActivity {
         if (w == null) {
             return;
         }
-        String typeName = getResources().getStringArray(R.array.workout_types)[w.getType()];
-        tvDetail.setText(getString(R.string.detail_text, typeName, w.getDate(),
-                DataStore.formatDuration(w.getDurationSec()), w.getSteps(),
-                w.getDistanceKm(), w.getCalories()));
+        String[] types = getResources().getStringArray(R.array.workout_types);
+        String typeName = (w.getType() >= 0 && w.getType() < types.length) ? types[w.getType()] : types[0];
+        String modeLabel = resolveModeLabel(w.getTrackingMode());
+        String detail = getString(R.string.detail_text, typeName, modeLabel, w.getDate(),
+                DataStore.formatDuration(w.getDurationSec()), w.getDistanceKm(),
+                w.getAvgSpeedKmh(), FitnessCalculator.formatPace(w.getAvgSpeedKmh()),
+                w.getCalories(), w.getSteps());
+        if (w.getType() == FitnessCalculator.TYPE_TREADMILL) {
+            detail += getString(R.string.detail_text_treadmill_extra, w.getInclinePercent());
+        }
+        tvDetail.setText(detail);
+
+        List<double[]> route = w.getRoutePoints();
+        if (route.size() >= 2) {
+            historyRouteMap.setVisibility(View.VISIBLE);
+            historyRouteMap.setRoutePoints(route);
+        } else {
+            historyRouteMap.setVisibility(View.GONE);
+        }
+    }
+
+    private String resolveModeLabel(int mode) {
+        switch (mode) {
+            case FitnessCalculator.MODE_GPS:
+                return getString(R.string.mode_gps);
+            case FitnessCalculator.MODE_TREADMILL_PHONE_ON_USER:
+                return getString(R.string.mode_treadmill_on_user);
+            case FitnessCalculator.MODE_TREADMILL_PHONE_ON_MACHINE:
+                return getString(R.string.mode_treadmill_on_machine);
+            default:
+                return getString(R.string.mode_simulation);
+        }
     }
 
     private void confirmDelete(Workout w) {
@@ -126,9 +159,10 @@ public class HistoryActivity extends BaseActivity {
                 .setTitle(R.string.confirm_delete_title)
                 .setMessage(R.string.confirm_delete_msg)
                 .setPositiveButton(R.string.btn_delete, (dialog, which) -> {
-                    DataStore.workouts.remove(w);
+                    DataStore.deleteWorkout(w);
                     refreshList();
                     tvDetail.setText(R.string.detail_hint);
+                    historyRouteMap.setVisibility(View.GONE);
                     Toast.makeText(this, R.string.toast_deleted, Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(R.string.btn_cancel, null)
@@ -155,11 +189,13 @@ public class HistoryActivity extends BaseActivity {
         popup.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
             if (id == R.id.filter_walk) {
-                selectedType = 0;
+                selectedType = FitnessCalculator.TYPE_WALK;
             } else if (id == R.id.filter_run) {
-                selectedType = 1;
+                selectedType = FitnessCalculator.TYPE_RUN;
             } else if (id == R.id.filter_bike) {
-                selectedType = 2;
+                selectedType = FitnessCalculator.TYPE_BIKE;
+            } else if (id == R.id.filter_treadmill) {
+                selectedType = FitnessCalculator.TYPE_TREADMILL;
             } else {
                 selectedType = -1;
             }

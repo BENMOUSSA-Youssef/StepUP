@@ -113,8 +113,9 @@ public class GoalsActivity extends BaseActivity {
     }
 
     private void saveGoal() {
-        DataStore.reminderEnabled = cbReminder.isChecked();
-        DataStore.reminderTime = String.format(Locale.FRANCE, "%02d:%02d", hour, minute);
+        boolean enabled = cbReminder.isChecked();
+        String time = String.format(Locale.FRANCE, "%02d:%02d", hour, minute);
+        DataStore.saveGoals(goal, enabled, time);
 
         // Le nouvel objectif est transmis à HomeActivity
         Intent intent = new Intent(this, HomeActivity.class);

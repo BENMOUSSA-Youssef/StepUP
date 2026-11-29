@@ -157,6 +157,8 @@ public class HomeActivity extends BaseActivity {
         DataStore.age = intent.getIntExtra(DataStore.EXTRA_AGE, DataStore.age);
         DataStore.heightCm = intent.getIntExtra(DataStore.EXTRA_HEIGHT, DataStore.heightCm);
         DataStore.weightKg = intent.getIntExtra(DataStore.EXTRA_WEIGHT, DataStore.weightKg);
+        DataStore.isMale = intent.getBooleanExtra(DataStore.EXTRA_IS_MALE, DataStore.isMale);
+        DataStore.activityLevel = intent.getIntExtra(DataStore.EXTRA_ACTIVITY_LEVEL, DataStore.activityLevel);
 
         // Objectif (GoalsActivity)
         DataStore.goal = intent.getIntExtra(DataStore.EXTRA_GOAL, DataStore.goal);
@@ -167,8 +169,9 @@ public class HomeActivity extends BaseActivity {
             int steps = intent.getIntExtra(DataStore.EXTRA_STEPS, 0);
             double km = intent.getDoubleExtra(DataStore.EXTRA_DISTANCE, 0);
             int kcal = intent.getIntExtra(DataStore.EXTRA_CALORIES, 0);
+            double speed = intent.getDoubleExtra(DataStore.EXTRA_SPEED, 0);
             pendingSummary = getString(R.string.workout_done_msg,
-                    DataStore.formatDuration(duration), steps, km, kcal);
+                    DataStore.formatDuration(duration), km, speed, kcal, steps);
             // Évite d'afficher à nouveau le résumé si l'activité est recréée
             intent.removeExtra(DataStore.EXTRA_DURATION);
         }
@@ -179,7 +182,8 @@ public class HomeActivity extends BaseActivity {
     // ---------------------------------------------------------------
 
     private void updateUI() {
-        int steps = DataStore.todaySteps;
+        DayRecord today = DataStore.getTodayRecord();
+        int steps = today.getSteps();
         int goal = DataStore.goal;
         int percent = Math.min(100, steps * 100 / Math.max(goal, 1));
 
@@ -187,8 +191,8 @@ public class HomeActivity extends BaseActivity {
         tvDate.setText(getString(R.string.today_date, DataStore.todayString()));
         tvSteps.setText(String.valueOf(steps));
         tvStepsGoal.setText(getString(R.string.goal_of, goal));
-        tvDistance.setText(getString(R.string.unit_km, DataStore.distanceKmFromSteps(steps)));
-        tvCalories.setText(getString(R.string.unit_kcal, DataStore.caloriesFromSteps(steps)));
+        tvDistance.setText(getString(R.string.unit_km, today.getDistanceKm()));
+        tvCalories.setText(getString(R.string.unit_kcal, today.getCalories()));
         tvPercent.setText(getString(R.string.unit_percent, percent));
         progressSteps.setProgress(percent);
 
@@ -196,7 +200,9 @@ public class HomeActivity extends BaseActivity {
             tvLastWorkout.setText(R.string.no_workout);
         } else {
             Workout last = DataStore.workouts.get(0);
-            String typeName = getResources().getStringArray(R.array.workout_types)[last.getType()];
+            String[] types = getResources().getStringArray(R.array.workout_types);
+            String typeName = (last.getType() >= 0 && last.getType() < types.length)
+                    ? types[last.getType()] : types[0];
             tvLastWorkout.setText(getString(R.string.last_workout,
                     typeName + " – " + last.getDate()));
         }

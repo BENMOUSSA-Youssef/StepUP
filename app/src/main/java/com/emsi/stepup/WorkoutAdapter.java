@@ -42,10 +42,13 @@ public class WorkoutAdapter extends ArrayAdapter<Workout> {
             TextView tvDate = view.findViewById(R.id.tvItemDate);
             TextView tvInfo = view.findViewById(R.id.tvItemInfo);
 
-            tvType.setText(typeNames[w.getType()]);
+            String name = (w.getType() >= 0 && w.getType() < typeNames.length)
+                    ? typeNames[w.getType()] : typeNames[0];
+            tvType.setText(name);
             tvDate.setText(w.getDate());
             tvInfo.setText(getContext().getString(R.string.item_info,
-                    w.getSteps(), w.getDistanceKm(), w.getDurationSec() / 60));
+                    w.getDistanceKm(), Math.max(1, w.getDurationSec() / 60),
+                    w.getCalories(), FitnessCalculator.formatPace(w.getAvgSpeedKmh())));
         }
         return view;
     }
