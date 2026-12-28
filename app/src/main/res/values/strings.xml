@@ -265,4 +265,8 @@
     <string name="profile_my_goals">Mes objectifs</string>
     <string name="profile_settings">Paramètres &amp; Rappels</string>
     <string name="profile_help">Aide &amp; Support</string>
+    <string name="notif_channel_workout">Suivi d\'entraînement</string>
+    <string name="notif_workout_title">Step Up • %1$s</string>
+    <string name="notif_workout_paused">En pause • %1$s • %2$.2f km • %3$d kcal</string>
+    <string name="notif_workout_running">%1$s • %2$.2f km • %3$d kcal</string>
 </resources>

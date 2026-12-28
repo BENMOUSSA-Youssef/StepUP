@@ -20,7 +20,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 
-public class DataStore {
+public class
+ DataStore {
 
     // Clés utilisées pour transmettre des données entre activités (Intent.putExtra)
     public static final String EXTRA_USER = "extra_user";

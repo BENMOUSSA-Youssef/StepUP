@@ -1,8 +1,3 @@
-/*
- * Projet : Step Up
- * Fichier : DatabaseHelper.java
- * Description : Base de données SQLite locale pour persister comptes, profil corporel, séances et historique
- */
 package com.emsi.stepup;
 
 import android.content.ContentValues;

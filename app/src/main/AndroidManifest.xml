@@ -4,6 +4,12 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
@@ -54,7 +60,14 @@
         <activity
             android:name=".WorkoutActivity"
             android:exported="false"
+            android:launchMode="singleTop"
             android:label="@string/title_workout" />
+
+        <service
+            android:name=".WorkoutService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="location|health|dataSync" />
 
         <activity
             android:name=".StatsActivity"

@@ -2,33 +2,28 @@
  * Projet : Step Up
  * Fichier : WorkoutActivity.java
  * Description : Enregistrement d'une séance sportive (GPS réel en extérieur, mode double pour tapis roulant,
- *               calcul physiologique des calories selon le profil corporel)
+ *               calcul physiologique des calories selon le profil corporel), connecté à WorkoutService
+ *               pour fonctionner même écran éteint.
  * Responsable(s) :
  * - HAJIB Yassine
  */
 package com.emsi.stepup;
 
 import android.Manifest;
-import android.annotation.SuppressLint;
+import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
+import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
-import android.hardware.Sensor;
-import android.hardware.SensorEvent;
-import android.hardware.SensorEventListener;
-import android.hardware.SensorManager;
-import android.location.Location;
-import android.location.LocationListener;
-import android.location.LocationManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
+import android.os.IBinder;
 import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.TextView;
@@ -42,24 +37,16 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
-public class WorkoutActivity extends AppCompatActivity implements LocationListener, SensorEventListener {
+public class WorkoutActivity extends AppCompatActivity implements WorkoutService.StateListener {
 
-    private static final String KEY_ELAPSED = "elapsed";
-    private static final String KEY_RUNNING = "running";
-    private static final String KEY_STARTED = "started";
-    private static final String KEY_DISTANCE = "distance";
-    private static final String KEY_STEPS = "steps";
-    private static final String KEY_SPEED = "speed";
-    private static final String KEY_INCLINE = "incline";
-    private static final String KEY_MODE = "mode";
-    private static final String KEY_SIM = "sim";
-    private static final String KEY_ROUTE = "route";
-
+    private TextView tvType;
     private TextView tvTrackingStatus;
     private TextView tvTimer;
     private TextView tvSteps;
@@ -78,38 +65,51 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
     private RouteMapView routeMapView;
     private FloatingActionButton btnToggle;
 
-    private final Handler handler = new Handler(Looper.getMainLooper());
-
     private int type = FitnessCalculator.TYPE_WALK;
-    private int trackingMode = FitnessCalculator.MODE_GPS;
-    private int elapsed = 0;
-    private boolean running = false;
-    private boolean started = false;
-    private boolean demoSimulation = false;
-
-    private double distanceKm = 0.0;
-    private int steps = 0;
-    private double currentSpeedKmh = 0.0;
-    private double treadmillSpeedKmh = 7.5;
-    private double inclinePercent = 1.0;
-
-    // GPS
-    private LocationManager locationManager;
-    private Location lastValidLocation = null;
-    private float lastAccuracyMeters = 0f;
-    private boolean hasGpsFix = false;
     private boolean gpsPermissionDenied = false;
-    private final ArrayList<double[]> routePoints = new ArrayList<>();
-    private double simAngleRad = 0.0;
+    private boolean initialPromptShown = false;
 
-    // Capteurs pour Tapis roulant (téléphone sur soi)
-    private SensorManager sensorManager;
-    private Sensor stepDetectorSensor;
-    private Sensor accelSensor;
-    private boolean hasStepSensor = false;
-    private long lastStepTimestampMs = 0L;
-    private float accelLastMag = SensorManager.GRAVITY_EARTH;
-    private long lastAccelStepMs = 0L;
+    private WorkoutService workoutService;
+    private boolean isBound = false;
+
+    private final ServiceConnection serviceConnection = new ServiceConnection() {
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder service) {
+            WorkoutService.LocalBinder binder = (WorkoutService.LocalBinder) service;
+            workoutService = binder.getService();
+            isBound = true;
+            workoutService.configureIfIdle(type);
+            type = workoutService.getType();
+            updateSportTitle();
+            workoutService.setStateListener(WorkoutActivity.this);
+
+            if (!workoutService.isTreadmill()
+                    && workoutService.hasLocationPermission()
+                    && !workoutService.isDemoSimulation()) {
+                workoutService.startLocationUpdates();
+            }
+
+            if (!initialPromptShown && !workoutService.isStarted() && workoutService.getElapsed() == 0) {
+                initialPromptShown = true;
+                if (workoutService.isTreadmill()) {
+                    askTreadmillPhonePosition();
+                } else {
+                    String[] types = getResources().getStringArray(R.array.workout_types);
+                    String typeName = (type >= 0 && type < types.length) ? types[type] : types[0];
+                    ensureLocationAccess(typeName);
+                }
+            }
+
+            configureModeVisibility();
+            refresh();
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            isBound = false;
+            workoutService = null;
+        }
+    };
 
     private final ActivityResultLauncher<String[]> locationPermLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -117,7 +117,9 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
                 Boolean coarse = result.get(Manifest.permission.ACCESS_COARSE_LOCATION);
                 if (Boolean.TRUE.equals(fine) || Boolean.TRUE.equals(coarse)) {
                     gpsPermissionDenied = false;
-                    startLocationUpdates();
+                    if (workoutService != null) {
+                        workoutService.startLocationUpdates();
+                    }
                 } else {
                     gpsPermissionDenied = true;
                 }
@@ -126,24 +128,16 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
 
     private final ActivityResultLauncher<String> activityRecPermLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
-                if (Boolean.TRUE.equals(granted)) {
-                    startStepSensors();
+                if (Boolean.TRUE.equals(granted) && workoutService != null) {
+                    workoutService.startStepSensors();
                 }
                 refresh();
             });
 
-    // Tâche exécutée chaque seconde
-    private final Runnable ticker = new Runnable() {
-        @Override
-        public void run() {
-            if (running) {
-                elapsed++;
-                onSecondTick();
-                refresh();
-                handler.postDelayed(this, 1000);
-            }
-        }
-    };
+    private final ActivityResultLauncher<String> notifPermLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                // La notification est optionnelle pour le suivi, on rafraîchit simplement
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -156,7 +150,7 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
             bar.setDisplayHomeAsUpEnabled(true);
         }
 
-        TextView tvType = findViewById(R.id.tvWorkoutType);
+        tvType = findViewById(R.id.tvWorkoutType);
         tvTrackingStatus = findViewById(R.id.tvTrackingStatus);
         tvTimer = findViewById(R.id.tvTimer);
         tvSteps = findViewById(R.id.tvSteps);
@@ -177,41 +171,10 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
         View btnFinish = findViewById(R.id.btnFinish);
 
         type = getIntent().getIntExtra(DataStore.EXTRA_TYPE, FitnessCalculator.TYPE_WALK);
-        String[] types = getResources().getStringArray(R.array.workout_types);
-        String typeName = (type >= 0 && type < types.length) ? types[type] : types[0];
-        tvType.setText(getString(R.string.workout_type_label, typeName));
-
-        locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
-        sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
-        if (sensorManager != null) {
-            stepDetectorSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR);
-            accelSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
-            hasStepSensor = (stepDetectorSensor != null || accelSensor != null);
-        }
+        updateSportTitle();
 
         if (savedInstanceState != null) {
-            elapsed = savedInstanceState.getInt(KEY_ELAPSED, 0);
-            running = savedInstanceState.getBoolean(KEY_RUNNING, false);
-            started = savedInstanceState.getBoolean(KEY_STARTED, false);
-            distanceKm = savedInstanceState.getDouble(KEY_DISTANCE, 0.0);
-            steps = savedInstanceState.getInt(KEY_STEPS, 0);
-            treadmillSpeedKmh = savedInstanceState.getDouble(KEY_SPEED, 7.5);
-            inclinePercent = savedInstanceState.getDouble(KEY_INCLINE, 1.0);
-            trackingMode = savedInstanceState.getInt(KEY_MODE, defaultModeForType());
-            demoSimulation = savedInstanceState.getBoolean(KEY_SIM, false);
-            String savedRoute = savedInstanceState.getString(KEY_ROUTE, "");
-            routePoints.clear();
-            routePoints.addAll(Workout.deserializeRoute(savedRoute));
-            if (running) {
-                handler.postDelayed(ticker, 1000);
-            }
-        } else {
-            trackingMode = defaultModeForType();
-            if (isTreadmill()) {
-                askTreadmillPhonePosition();
-            } else {
-                ensureLocationAccess(typeName);
-            }
+            initialPromptShown = true;
         }
 
         configureModeVisibility();
@@ -220,7 +183,14 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
         tvTrackingStatus.setOnClickListener(v -> {
             if (!isTreadmill()) {
                 if (!hasLocationPermission()) {
-                    requestLocationPermissions();
+                    if (gpsPermissionDenied && !ActivityCompat.shouldShowRequestPermissionRationale(
+                            this, Manifest.permission.ACCESS_FINE_LOCATION)) {
+                        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.fromParts("package", getPackageName(), null));
+                        startActivity(intent);
+                    } else {
+                        requestLocationPermissions();
+                    }
                 } else if (!isLocationProviderEnabled()) {
                     startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
                 }
@@ -235,48 +205,48 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        Intent serviceIntent = new Intent(this, WorkoutService.class);
+        bindService(serviceIntent, serviceConnection, Context.BIND_AUTO_CREATE);
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
-        if (!isTreadmill() && hasLocationPermission() && !demoSimulation) {
-            startLocationUpdates();
-        }
-        if (isTreadmill() && trackingMode == FitnessCalculator.MODE_TREADMILL_PHONE_ON_USER) {
-            startStepSensors();
+        if (workoutService != null) {
+            if (!workoutService.isTreadmill()
+                    && workoutService.hasLocationPermission()
+                    && !workoutService.isDemoSimulation()) {
+                workoutService.startLocationUpdates();
+            }
+            if (workoutService.isTreadmill()
+                    && workoutService.getTrackingMode() == FitnessCalculator.MODE_TREADMILL_PHONE_ON_USER) {
+                workoutService.startStepSensors();
+            }
         }
         refresh();
     }
 
     @Override
-    protected void onPause() {
-        super.onPause();
-        // On conserve le suivi si la séance est active, mais on arrête les capteurs si la séance est en pause
-        if (!running) {
-            stopLocationUpdates();
-            stopStepSensors();
+    protected void onStop() {
+        super.onStop();
+        if (isBound && workoutService != null) {
+            workoutService.setStateListener(null);
+            unbindService(serviceConnection);
+            isBound = false;
         }
     }
 
     @Override
-    protected void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putInt(KEY_ELAPSED, elapsed);
-        outState.putBoolean(KEY_RUNNING, running);
-        outState.putBoolean(KEY_STARTED, started);
-        outState.putDouble(KEY_DISTANCE, distanceKm);
-        outState.putInt(KEY_STEPS, steps);
-        outState.putDouble(KEY_SPEED, treadmillSpeedKmh);
-        outState.putDouble(KEY_INCLINE, inclinePercent);
-        outState.putInt(KEY_MODE, trackingMode);
-        outState.putBoolean(KEY_SIM, demoSimulation);
-        outState.putString(KEY_ROUTE, Workout.serializeRoute(routePoints));
+    public void onWorkoutStateChanged() {
+        runOnUiThread(this::refresh);
     }
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        handler.removeCallbacks(ticker);
-        stopLocationUpdates();
-        stopStepSensors();
+    private void updateSportTitle() {
+        String[] types = getResources().getStringArray(R.array.workout_types);
+        String typeName = (type >= 0 && type < types.length) ? types[type] : types[0];
+        tvType.setText(getString(R.string.workout_type_label, typeName));
     }
 
     // ---------------------------------------------------------------
@@ -284,13 +254,9 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
     // ---------------------------------------------------------------
 
     private boolean isTreadmill() {
-        return type == FitnessCalculator.TYPE_TREADMILL;
-    }
-
-    private int defaultModeForType() {
-        return isTreadmill()
-                ? FitnessCalculator.MODE_TREADMILL_PHONE_ON_MACHINE
-                : FitnessCalculator.MODE_GPS;
+        return workoutService != null
+                ? workoutService.isTreadmill()
+                : (type == FitnessCalculator.TYPE_TREADMILL);
     }
 
     private void configureModeVisibility() {
@@ -306,20 +272,24 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
 
     private void setupTreadmillControls() {
         findViewById(R.id.btnSpeedMinus).setOnClickListener(v -> {
-            treadmillSpeedKmh = Math.max(1.0, treadmillSpeedKmh - 0.5);
-            refresh();
+            if (workoutService != null) {
+                workoutService.adjustTreadmillSpeed(-0.5);
+            }
         });
         findViewById(R.id.btnSpeedPlus).setOnClickListener(v -> {
-            treadmillSpeedKmh = Math.min(22.0, treadmillSpeedKmh + 0.5);
-            refresh();
+            if (workoutService != null) {
+                workoutService.adjustTreadmillSpeed(0.5);
+            }
         });
         findViewById(R.id.btnInclineMinus).setOnClickListener(v -> {
-            inclinePercent = Math.max(0.0, inclinePercent - 1.0);
-            refresh();
+            if (workoutService != null) {
+                workoutService.adjustIncline(-1.0);
+            }
         });
         findViewById(R.id.btnInclinePlus).setOnClickListener(v -> {
-            inclinePercent = Math.min(15.0, inclinePercent + 1.0);
-            refresh();
+            if (workoutService != null) {
+                workoutService.adjustIncline(1.0);
+            }
         });
         findViewById(R.id.btnTreadmillMode).setOnClickListener(v -> askTreadmillPhonePosition());
     }
@@ -340,7 +310,11 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
         View cardOnMe = dialogView.findViewById(R.id.cardOptionOnMe);
         View cardOnMachine = dialogView.findViewById(R.id.cardOptionOnMachine);
 
-        if (trackingMode == FitnessCalculator.MODE_TREADMILL_PHONE_ON_USER) {
+        int currentMode = workoutService != null
+                ? workoutService.getTrackingMode()
+                : FitnessCalculator.MODE_TREADMILL_PHONE_ON_MACHINE;
+
+        if (currentMode == FitnessCalculator.MODE_TREADMILL_PHONE_ON_USER) {
             rbPhoneOnMe.setChecked(true);
             rbPhoneOnMachine.setChecked(false);
         } else {
@@ -366,11 +340,14 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
         dialogView.findViewById(R.id.btnCancelPosition).setOnClickListener(v -> dialog.dismiss());
         dialogView.findViewById(R.id.btnConfirmPosition).setOnClickListener(v -> {
             if (rbPhoneOnMe.isChecked()) {
-                trackingMode = FitnessCalculator.MODE_TREADMILL_PHONE_ON_USER;
+                if (workoutService != null) {
+                    workoutService.setTrackingMode(FitnessCalculator.MODE_TREADMILL_PHONE_ON_USER);
+                }
                 ensureActivityRecognitionAndStartSensors();
             } else {
-                trackingMode = FitnessCalculator.MODE_TREADMILL_PHONE_ON_MACHINE;
-                stopStepSensors();
+                if (workoutService != null) {
+                    workoutService.setTrackingMode(FitnessCalculator.MODE_TREADMILL_PHONE_ON_MACHINE);
+                }
             }
             configureModeVisibility();
             refresh();
@@ -389,7 +366,9 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
 
     private void ensureLocationAccess(String sportName) {
         if (hasLocationPermission()) {
-            startLocationUpdates();
+            if (workoutService != null) {
+                workoutService.startLocationUpdates();
+            }
             return;
         }
         new AlertDialog.Builder(this)
@@ -411,33 +390,7 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
     }
 
     private boolean isLocationProviderEnabled() {
-        if (locationManager == null) {
-            return false;
-        }
-        return locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
-                || locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
-    }
-
-    @SuppressLint("MissingPermission")
-    private void startLocationUpdates() {
-        if (locationManager == null || !hasLocationPermission() || demoSimulation) {
-            return;
-        }
-        try {
-            if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1500L, 2f, this);
-            }
-            if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-                locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 3000L, 5f, this);
-            }
-        } catch (SecurityException ignored) {
-        }
-    }
-
-    private void stopLocationUpdates() {
-        if (locationManager != null) {
-            locationManager.removeUpdates(this);
-        }
+        return workoutService != null && workoutService.isLocationProviderEnabled();
     }
 
     private void ensureActivityRecognitionAndStartSensors() {
@@ -447,97 +400,62 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
             activityRecPermLauncher.launch(Manifest.permission.ACTIVITY_RECOGNITION);
             return;
         }
-        startStepSensors();
-    }
-
-    private void startStepSensors() {
-        if (sensorManager == null) {
-            return;
-        }
-        if (stepDetectorSensor != null) {
-            sensorManager.registerListener(this, stepDetectorSensor, SensorManager.SENSOR_DELAY_NORMAL);
-        } else if (accelSensor != null) {
-            sensorManager.registerListener(this, accelSensor, SensorManager.SENSOR_DELAY_GAME);
+        if (workoutService != null) {
+            workoutService.startStepSensors();
         }
     }
 
-    private void stopStepSensors() {
-        if (sensorManager != null) {
-            sensorManager.unregisterListener(this);
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
         }
     }
 
     // ---------------------------------------------------------------
-    // Contrôle chronomètre & calcul en temps réel
+    // Contrôle chronomètre & affichage en temps réel
     // ---------------------------------------------------------------
 
     private void toggle() {
-        if (running) {
-            running = false;
-            handler.removeCallbacks(ticker);
-        } else {
-            running = true;
-            started = true;
-            if (!isTreadmill() && hasLocationPermission() && !demoSimulation) {
-                startLocationUpdates();
-            } else if (isTreadmill() && trackingMode == FitnessCalculator.MODE_TREADMILL_PHONE_ON_USER) {
-                startStepSensors();
-            }
-            handler.postDelayed(ticker, 1000);
+        if (workoutService == null) {
+            return;
         }
-        refresh();
+        if (!workoutService.isStarted()) {
+            requestNotificationPermissionIfNeeded();
+        }
+        Intent serviceIntent = new Intent(this, WorkoutService.class);
+        ContextCompat.startForegroundService(this, serviceIntent);
+        workoutService.toggle();
     }
 
     private void reset() {
-        running = false;
-        started = false;
-        elapsed = 0;
-        distanceKm = 0.0;
-        steps = 0;
-        currentSpeedKmh = 0.0;
-        lastValidLocation = null;
-        routePoints.clear();
-        handler.removeCallbacks(ticker);
-        refresh();
-    }
-
-    private void onSecondTick() {
-        if (isTreadmill()) {
-            if (trackingMode == FitnessCalculator.MODE_TREADMILL_PHONE_ON_MACHINE || !hasStepSensor) {
-                currentSpeedKmh = treadmillSpeedKmh;
-                distanceKm += treadmillSpeedKmh / 3600.0;
-                steps = FitnessCalculator.estimateStepsFromDistance(
-                        distanceKm, DataStore.heightCm, DataStore.isMale,
-                        FitnessCalculator.TYPE_TREADMILL, treadmillSpeedKmh);
-            } else {
-                // Téléphone sur soi avec capteur : si aucun pas depuis > 2.5s, vitesse instantanée baisse à 0
-                if (System.currentTimeMillis() - lastStepTimestampMs > 2500L) {
-                    currentSpeedKmh = 0.0;
-                }
-            }
-        } else if (demoSimulation) {
-            // Mode démo : génère une boucle réaliste pour tester sans se déplacer
-            double speed = DataStore.SPEED_KMH[type];
-            currentSpeedKmh = speed;
-            distanceKm += speed / 3600.0;
-            steps = FitnessCalculator.estimateStepsFromDistance(
-                    distanceKm, DataStore.heightCm, DataStore.isMale, type, speed);
-
-            simAngleRad += 0.12;
-            double radiusDeg = (type == FitnessCalculator.TYPE_BIKE) ? 0.004 : 0.0018;
-            double lat = 33.5731 + radiusDeg * Math.sin(simAngleRad);
-            double lon = -7.5898 + radiusDeg * Math.cos(simAngleRad);
-            routePoints.add(new double[]{lat, lon});
-        } else {
-            // GPS actif : vitesse moyenne globale si aucun mouvement récent n'a fourni la vitesse instantanée
-            if (elapsed > 0 && distanceKm > 0 && currentSpeedKmh == 0.0) {
-                currentSpeedKmh = distanceKm / (elapsed / 3600.0);
-            }
+        if (workoutService != null) {
+            workoutService.resetWorkout();
         }
     }
 
     /** Recalcule et affiche toutes les valeurs physiologiques en temps réel. */
     private void refresh() {
+        int elapsed = workoutService != null ? workoutService.getElapsed() : 0;
+        double distanceKm = workoutService != null ? workoutService.getDistanceKm() : 0.0;
+        int steps = workoutService != null ? workoutService.getSteps() : 0;
+        double currentSpeedKmh = workoutService != null ? workoutService.getCurrentSpeedKmh() : 0.0;
+        double treadmillSpeedKmh = workoutService != null ? workoutService.getTreadmillSpeedKmh() : 7.5;
+        double inclinePercent = workoutService != null ? workoutService.getInclinePercent() : 1.0;
+        boolean running = workoutService != null && workoutService.isRunning();
+        boolean started = workoutService != null && workoutService.isStarted();
+        boolean demoSimulation = workoutService != null && workoutService.isDemoSimulation();
+        boolean hasGpsFix = workoutService != null && workoutService.hasGpsFix();
+        float lastAccuracyMeters = workoutService != null ? workoutService.getLastAccuracyMeters() : 0f;
+        boolean hasStepSensor = workoutService != null && workoutService.hasStepSensor();
+        int trackingMode = workoutService != null
+                ? workoutService.getTrackingMode()
+                : FitnessCalculator.MODE_GPS;
+        List<double[]> routePoints = workoutService != null
+                ? workoutService.getRoutePoints()
+                : new ArrayList<>();
+
         double avgSpeed = (elapsed > 0) ? (distanceKm / (elapsed / 3600.0)) : 0.0;
         double displaySpeed = running ? Math.max(currentSpeedKmh, avgSpeed) : avgSpeed;
         double activeIncline = isTreadmill() ? inclinePercent : 0.0;
@@ -608,117 +526,11 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
     }
 
     // ---------------------------------------------------------------
-    // Callbacks GPS & Capteurs
-    // ---------------------------------------------------------------
-
-    @Override
-    public void onLocationChanged(@NonNull Location location) {
-        if (isTreadmill() || demoSimulation) {
-            return;
-        }
-        // Filtrer les points trop imprécis
-        if (location.hasAccuracy() && location.getAccuracy() > 40f) {
-            return;
-        }
-        hasGpsFix = true;
-        lastAccuracyMeters = location.hasAccuracy() ? location.getAccuracy() : 10f;
-
-        if (!running) {
-            lastValidLocation = location;
-            if (routePoints.isEmpty()) {
-                routePoints.add(new double[]{location.getLatitude(), location.getLongitude()});
-            }
-            refresh();
-            return;
-        }
-
-        if (lastValidLocation != null) {
-            float deltaM = lastValidLocation.distanceTo(location);
-            long deltaTimeMs = Math.max(500L, location.getTime() - lastValidLocation.getTime());
-            double instantSpeedKmh = (deltaM / (deltaTimeMs / 1000.0)) * 3.6;
-
-            // Ignorer le bruit stationnaire (< 1.5 m) et les sauts aberrants (> 65 km/h)
-            if (deltaM >= 1.5f && instantSpeedKmh <= 65.0) {
-                distanceKm += deltaM / 1000.0;
-                currentSpeedKmh = location.hasSpeed() && location.getSpeed() > 0.2f
-                        ? location.getSpeed() * 3.6
-                        : instantSpeedKmh;
-
-                steps = FitnessCalculator.estimateStepsFromDistance(
-                        distanceKm, DataStore.heightCm, DataStore.isMale, type, currentSpeedKmh);
-                routePoints.add(new double[]{location.getLatitude(), location.getLongitude()});
-                lastValidLocation = location;
-            }
-        } else {
-            lastValidLocation = location;
-            routePoints.add(new double[]{location.getLatitude(), location.getLongitude()});
-        }
-        refresh();
-    }
-
-    @Override
-    public void onProviderEnabled(@NonNull String provider) {
-        refresh();
-    }
-
-    @Override
-    public void onProviderDisabled(@NonNull String provider) {
-        refresh();
-    }
-
-    @Override
-    public void onSensorChanged(SensorEvent event) {
-        if (!running || !isTreadmill() || trackingMode != FitnessCalculator.MODE_TREADMILL_PHONE_ON_USER) {
-            return;
-        }
-        if (event.sensor.getType() == Sensor.TYPE_STEP_DETECTOR) {
-            registerStepDetected();
-        } else if (event.sensor.getType() == Sensor.TYPE_ACCELEROMETER) {
-            float x = event.values[0];
-            float y = event.values[1];
-            float z = event.values[2];
-            float mag = (float) Math.sqrt(x * x + y * y + z * z);
-            float delta = mag - accelLastMag;
-            accelLastMag = mag;
-            long now = System.currentTimeMillis();
-            if (delta > 3.2f && now - lastAccelStepMs > 300L) {
-                lastAccelStepMs = now;
-                registerStepDetected();
-            }
-        }
-    }
-
-    private void registerStepDetected() {
-        long now = System.currentTimeMillis();
-        double estimatedSpeed = 7.5;
-        if (lastStepTimestampMs > 0) {
-            long dtMs = now - lastStepTimestampMs;
-            if (dtMs > 200 && dtMs < 2500) {
-                double stepsPerSec = 1000.0 / dtMs;
-                double stride = FitnessCalculator.strideMeters(
-                        DataStore.heightCm, DataStore.isMale, FitnessCalculator.TYPE_TREADMILL, 7.5);
-                estimatedSpeed = Math.min(20.0, stepsPerSec * stride * 3.6);
-            }
-        }
-        lastStepTimestampMs = now;
-        steps++;
-        double strideM = FitnessCalculator.strideMeters(
-                DataStore.heightCm, DataStore.isMale, FitnessCalculator.TYPE_TREADMILL, estimatedSpeed);
-        distanceKm += strideM / 1000.0;
-        currentSpeedKmh = estimatedSpeed;
-        refresh();
-    }
-
-    @Override
-    public void onAccuracyChanged(Sensor sensor, int accuracy) {
-        // Non utilisé
-    }
-
-    // ---------------------------------------------------------------
     // Fin de séance
     // ---------------------------------------------------------------
 
     private void confirmFinish() {
+        int elapsed = workoutService != null ? workoutService.getElapsed() : 0;
         if (elapsed == 0) {
             Toast.makeText(this, R.string.toast_empty_workout, Toast.LENGTH_SHORT).show();
             return;
@@ -732,16 +544,24 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
     }
 
     private void finishWorkout() {
-        running = false;
-        handler.removeCallbacks(ticker);
-        stopLocationUpdates();
-        stopStepSensors();
+        if (workoutService == null) {
+            finish();
+            return;
+        }
+        int elapsed = workoutService.getElapsed();
+        int steps = workoutService.getSteps();
+        double distanceKm = workoutService.getDistanceKm();
+        double activeIncline = isTreadmill() ? workoutService.getInclinePercent() : 0.0;
+        int finalMode = workoutService.isDemoSimulation()
+                ? FitnessCalculator.MODE_SIMULATION
+                : workoutService.getTrackingMode();
+        List<double[]> routePoints = new ArrayList<>(workoutService.getRoutePoints());
 
-        int finalMode = demoSimulation ? FitnessCalculator.MODE_SIMULATION : trackingMode;
-        double activeIncline = isTreadmill() ? inclinePercent : 0.0;
         Workout workout = DataStore.createWorkout(
                 type, elapsed, steps, distanceKm, activeIncline, finalMode, routePoints, DataStore.nowString());
         DataStore.addWorkout(workout);
+
+        workoutService.finishAndStop();
 
         Intent intent = new Intent(this, HomeActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -770,7 +590,7 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
         if (simItem != null) {
             simItem.setVisible(!isTreadmill());
             simItem.setCheckable(true);
-            simItem.setChecked(demoSimulation);
+            simItem.setChecked(workoutService != null && workoutService.isDemoSimulation());
         }
         return super.onPrepareOptionsMenu(menu);
     }
@@ -782,13 +602,9 @@ public class WorkoutActivity extends AppCompatActivity implements LocationListen
             finish();
             return true;
         } else if (id == R.id.action_toggle_sim) {
-            demoSimulation = !demoSimulation;
-            if (demoSimulation) {
-                stopLocationUpdates();
-            } else if (hasLocationPermission()) {
-                startLocationUpdates();
+            if (workoutService != null) {
+                workoutService.setDemoSimulation(!workoutService.isDemoSimulation());
             }
-            refresh();
             return true;
         } else if (id == R.id.action_reset) {
             reset();
